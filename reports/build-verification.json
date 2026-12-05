@@ -7,10 +7,10 @@
     "doc_gen4_revision": "a41d5ebebfa77afe737fec8de8ad03fc8b08fdff"
   },
   "source_integrity": {
-    "physical_lines": 163337,
-    "nonblank_lines": 152626,
+    "physical_lines": 163381,
+    "nonblank_lines": 152667,
     "lean_files": 518,
-    "aggregate_sha256": "9c774935a5761e7ba49190332958d86ada41e8cf0b0726cbe6153434e16c26a4"
+    "aggregate_sha256": "fa33b78c8c355bd4b8524990d817370ed31bf7620697817fe0558bae834b29e3"
   },
   "targets": {
     "Textbook and DG build": {
@@ -105,8 +105,8 @@
     "AxiomAudit": {
       "result": "passed",
       "command": "lake env lean EnumerationTheory/Lean/Tests/General/AxiomAudit.lean",
-      "theorems_audited": 897,
-      "standard_axioms_only": 561,
+      "theorems_audited": 900,
+      "standard_axioms_only": 564,
       "additional_dependencies": {
         "MathCopilotPrior.bergelsonHostKra_multipleKhintchine": 1,
         "MathCopilotPrior.chapter04_results": 13,

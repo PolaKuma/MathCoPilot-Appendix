@@ -249,8 +249,8 @@ source_id	source_kind	printed_page	lean_declarations
 3.1.2	定义	120	Chapter03/Section01.lean::continuedFractionExpansion
 3.1.3	定理	121	Chapter03/Section01.lean::infiniteContinuedFractionExpansionIsIrrational
 3.1.4	命题	121	Chapter03/Section01.lean::nonnegativeIrrationalHasUniqueContinuedFractionExpansion
-3.1.5	注记	122	Chapter03/Section01.lean::rationalIffFiniteContinuedFractionExpansionRemark
-3.1.6	例	122	Chapter03/Section01.lean::continuedFractionConvergentErrorEstimate, Chapter03/Section01.lean::goldenRatioConjugateHasAllOneContinuedFraction, Chapter03/Section01.lean::nearestIntegerDistanceNotation
+3.1.5	注记	122	Chapter03/Section01.lean::rationalContinuedFractionExpansionCanBeNonunique, Chapter03/Section01.lean::rationalIffFiniteContinuedFractionExpansion, Chapter03/Section01.lean::rationalIffFiniteContinuedFractionExpansionRemark
+3.1.6	例	122	Chapter03/Section01.lean::continuedFractionConvergentErrorEstimate, Chapter03/Section01.lean::continuedFractionConvergentErrorInverseSquare, Chapter03/Section01.lean::goldenRatioConjugateHasAllOneContinuedFraction, Chapter03/Section01.lean::nearestIntegerDistanceNotation
 3.1.7	命题	123	Chapter03/Section01.lean::existsDenominatorsWithSmallNearestIntegerDistance, Chapter03/Section01.lean::littlewoodConjectureStatement, Chapter03/Section01.lean::notEveryRealHasZeroLiminfNearestIntegerProduct
 3.1.9	注记	123	Chapter03/Section01.lean::littlewoodExceptionalSetHausdorffDimensionZeroRemark
 3.1.10	命题	123	Chapter03/Section01.lean::convergentsAreBestApproximations

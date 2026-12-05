@@ -2,12 +2,12 @@
   "schema_version": 1,
   "generated_on": "2026-12-06",
   "algorithm": "SHA-256 over each file; aggregate over sorted '<hash>  <path>\\n' records",
-  "aggregate_sha256": "9c774935a5761e7ba49190332958d86ada41e8cf0b0726cbe6153434e16c26a4",
+  "aggregate_sha256": "fa33b78c8c355bd4b8524990d817370ed31bf7620697817fe0558bae834b29e3",
   "totals": {
     "files": 518,
-    "physical_lines": 163337,
-    "nonblank_lines": 152626,
-    "bytes": 6849668
+    "physical_lines": 163381,
+    "nonblank_lines": 152667,
+    "bytes": 6852186
   },
   "scopes": {
     "DG": {
@@ -17,8 +17,8 @@
     },
     "EnumerationTheory": {
       "files": 494,
-      "physical_lines": 155311,
-      "nonblank_lines": 145045
+      "physical_lines": 155355,
+      "nonblank_lines": 145086
     }
   },
   "files": [
@@ -2453,10 +2453,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter03/Section01.lean",
-      "sha256": "8e394695381807f3a8ec2969c55287324648ae10f9e9f53559652871cd34807e",
-      "bytes": 121148,
-      "physical_lines": 2745,
-      "nonblank_lines": 2629
+      "sha256": "4e75c36bc97c37ca86f2b37676de1e4e3c7f095cf0c5aa7864285da7f32e590c",
+      "bytes": 123666,
+      "physical_lines": 2789,
+      "nonblank_lines": 2670
     },
     {
       "path": "EnumerationTheory/Lean/Chapter03/Section02.lean",

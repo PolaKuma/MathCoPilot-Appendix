@@ -1,4 +1,5 @@
 import Chapter03.Common
+import Mathlib.Algebra.ContinuedFractions.Computation.TerminatesIffRat
 
 noncomputable section
 
@@ -629,17 +630,6 @@ Source: Definition 3.1.2, Chapter 3, Section 1.
 def continuedFractionExpansion (u : ℝ) (a : PartialQuotients) : Prop :=
   HasContinuedFractionExpansion u a
 
-/--
-Source: Theorem 3.1.3, Chapter 3, Section 1.
-If `aₙ ∈ ℕ` for `n ≥ 1` and `a₀ ∈ ℤ₊`, then the infinite continued fraction
-`[a₀; a₁, a₂, …]`, defined as the limit of the finite convergents, is irrational.
--/
-theorem infiniteContinuedFractionExpansionIsIrrational (a : PartialQuotients) (u : ℝ)
-    (hregular : IsNonnegativeRegularPartialQuotients a)
-    (hexp : HasContinuedFractionExpansion u a) :
-    Irrational u := by
-  exact infinite_regular_expansion_irrational a u hregular.2 hexp
-
 private theorem canonical_s_isSome (u : ℝ) (hirr : Irrational u) (n : ℕ) :
     ((GenContFract.of u).s.get? n).isSome = true := by
   apply Stream'.Seq.not_terminates_iff.mp
@@ -898,6 +888,15 @@ private theorem expansion_at_continuedFractionValue (a : PartialQuotients)
   obtain ⟨u, hu⟩ := cauchySeq_tendsto_of_complete (convergents_cauchy a hregular)
   exact ⟨u, hu⟩
 
+/-- Source: Theorem 3.1.3, p. 121. The convergents of each admissible
+sequence converge to its continued fraction value, which is irrational. -/
+theorem infiniteContinuedFractionExpansionIsIrrational (a : PartialQuotients)
+    (hregular : IsNonnegativeRegularPartialQuotients a) :
+    HasContinuedFractionExpansion (continuedFractionValue a) a ∧
+      Irrational (continuedFractionValue a) := by
+  have hexp := expansion_at_continuedFractionValue a hregular.2
+  exact ⟨hexp, infinite_regular_expansion_irrational a _ hregular.2 hexp⟩
+
 /--
 Source: Proposition 3.1.4, Chapter 3, Section 1.
 Every nonnegative irrational real number has a continued fraction expansion
@@ -925,18 +924,33 @@ theorem nonnegativeIrrationalHasUniqueContinuedFractionExpansion :
     apply Subtype.ext
     exact expansion_unique b.1 a.1 u hb (canonicalPartials_expansion u hirr)
 
-/--
-Source: Remark 3.1.5, Chapter 3, Section 1.
-The Euclidean algorithm gives the continued fraction expansion by repeatedly
-taking integer parts and reciprocals of fractional parts. A rational number has
-a finite continued fraction expansion, while an irrational number has an
-infinite expansion; the irrational expansion is unique.
--/
+/-- Source: Remark 3.1.5, p. 122. The integer-part algorithm terminates
+exactly for rational inputs. Each irrational real has a unique regular
+infinite expansion, allowing any integer first term. -/
 def rationalIffFiniteContinuedFractionExpansionRemark : Prop :=
-  (∀ u : ℝ, ¬ Irrational u -> ∃ n : ℕ, ∃ a : PartialQuotients,
-    ((finiteContinuedFraction a n : ℚ) : ℝ) = u) ∧
-  (∀ u : ℝ, Irrational u -> ∃ a : PartialQuotients,
-    HasContinuedFractionExpansion u a)
+  ∀ u : ℝ, ((GenContFract.of u).Terminates ↔ ¬ Irrational u) ∧
+    ((∃! a : PartialQuotients, HasContinuedFractionExpansion u a) ↔ Irrational u)
+
+/-- The canonical algorithm and the classification asserted in Remark 3.1.5. -/
+theorem rationalIffFiniteContinuedFractionExpansion :
+    rationalIffFiniteContinuedFractionExpansionRemark := by
+  intro u
+  constructor
+  · rw [GenContFract.terminates_iff_rat]
+    simp only [Irrational, not_not, Set.mem_range]
+    exact exists_congr (fun _ ↦ eq_comm)
+  · constructor
+    · rintro ⟨a, ha, _⟩
+      exact infinite_regular_expansion_irrational a u ha.1 ha
+    · intro hu
+      have ha := canonicalPartials_expansion u hu
+      exact ⟨canonicalPartials u hu, ha, fun b hb ↦ expansion_unique b _ u hb ha⟩
+
+/-- The two finite regular expansions `[1]` and `[0; 1]` of the rational number one. -/
+theorem rationalContinuedFractionExpansionCanBeNonunique :
+    finiteContinuedFraction ⟨1, fun _ ↦ 1⟩ 0 = (1 : ℚ) ∧
+      finiteContinuedFraction ⟨0, fun _ ↦ 1⟩ 1 = (1 : ℚ) := by
+  norm_num [finiteContinuedFraction, finiteContinuedFractionFrom, partialQuotient]
 
 private theorem golden_tail_finite (n i : ℕ) (hi : 0 < i) :
     finiteContinuedFractionFrom goldenRatioConjugatePartials n i =
@@ -1007,6 +1021,36 @@ theorem continuedFractionConvergentErrorEstimate (u : ℝ) (a : PartialQuotients
   intro hexp n
   have hirr := infinite_regular_expansion_irrational a u hexp.1 hexp
   simpa [realConvergent] using convergent_error_lt_of_irrational a u hexp.1 hexp hirr n
+
+/-- Source: Example 3.1.6, equation (3.1.14), p. 122. The next positive
+digit gives a refined inverse-square bound for the convergent error. -/
+theorem continuedFractionConvergentErrorInverseSquare (u : ℝ) (a : PartialQuotients)
+    (hexp : HasContinuedFractionExpansion u a) (n : ℕ) :
+    |u - ((finiteContinuedFraction a n : ℚ) : ℝ)| <
+      ((a.tail n : ℝ) * (convergentDenominator a n : ℝ) ^ 2)⁻¹ ∧
+    ((a.tail n : ℝ) * (convergentDenominator a n : ℝ) ^ 2)⁻¹ ≤
+      ((convergentDenominator a n : ℝ) ^ 2)⁻¹ := by
+  have hq : (0 : ℝ) < convergentDenominator a n := by
+    exact_mod_cast (denominator_pos_and_previous_nonneg a hexp.1 n).1
+  have ha : (1 : ℝ) ≤ a.tail n := by
+    exact_mod_cast (Nat.succ_le_of_lt (hexp.1 n))
+  have hprev : (0 : ℝ) ≤ previousConvergentDenominator a n := by
+    exact_mod_cast (denominator_pos_and_previous_nonneg a hexp.1 n).2
+  have hrec : (convergentDenominator a (n + 1) : ℝ) =
+      (a.tail n : ℝ) * (convergentDenominator a n : ℝ) +
+        (previousConvergentDenominator a n : ℝ) := by
+    rw [denominator_succ, partialQuotient]
+    push_cast
+    rfl
+  have hqNext : (0 : ℝ) < convergentDenominator a (n + 1) := by
+    exact_mod_cast (denominator_pos_and_previous_nonneg a hexp.1 (n + 1)).1
+  constructor
+  · apply (continuedFractionConvergentErrorEstimate u a hexp n).trans_le
+    apply (inv_le_inv₀ (by positivity) (by positivity)).2
+    rw [hrec]
+    nlinarith only [mul_nonneg hq.le hprev]
+  · apply (inv_le_inv₀ (by positivity) (by positivity)).2
+    simpa using mul_le_mul_of_nonneg_right ha (sq_nonneg (convergentDenominator a n : ℝ))
 
 /--
 Source: Example 3.1.6, Chapter 3, Section 1.
