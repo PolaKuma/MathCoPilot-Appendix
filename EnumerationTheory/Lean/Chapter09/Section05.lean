@@ -50,20 +50,24 @@ theorem compactSelfAdjointCommutingOperatorEigenfunctions
 /-- Source: Theorem 9.5.5, Chapter 9, Section 5. -/
 theorem furstenbergWeissDoubleAverageConvergence
     (M : MeasurableSystem.{u}) :
-    Chapter02.IsErgodic M -> KroneckerFactorControlsDoubleAverage M 1 2 := by
+    Chapter02.IsErgodic M ->
+      KroneckerFactorControlsDoubleAverage M 1 2
+        (fun n => M.T^[n]) (fun n => M.T^[2 * n]) := by
   sorry
 
 /-- Source: Remark 9.5.6, Chapter 9, Section 5. -/
 theorem furstenbergWeissDoubleAverageForDistinctIntegerPowers
     (M : MeasurableSystem.{u}) :
     Chapter02.IsErgodic M ->
-      ∀ a b : ℤ, KroneckerFactorControlsDoubleAverage M a b := by
+      ∀ U : IntegerActionData M, ∀ a b : ℤ, a ≠ 0 -> b ≠ 0 -> a ≠ b ->
+        KroneckerFactorControlsDoubleAverage M a b
+          (fun n => U.act (a * n)) (fun n => U.act (b * n)) := by
   sorry
 
 /-- Source: Theorem 9.5.7, Chapter 9, Section 5. -/
 theorem kroneckerSystemsHavePositiveMultipleRecurrence
     (M : MeasurableSystem.{u}) :
-    IsKroneckerSystem M -> HasSZProperty M := by
+    IsKroneckerSystem M -> KroneckerRecurrenceAveragePositive M := by
   sorry
 
 end Section05

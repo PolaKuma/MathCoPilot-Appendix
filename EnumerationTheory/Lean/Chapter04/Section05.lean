@@ -90,23 +90,20 @@ isomorphic to a skew product.
 theorem rohlinSkewProductTheorem : RohlinSkewProductTheoremStatement := by
   exact MathCopilotPrior.chapter04_results.rohlin_skew_product
 
-/--
-Source: Theorem 4.5.6, Chapter 4, Section 5.
-An ergodic compact-group extension of an ergodic system is represented by a
-group skew product.
--/
-theorem compactGroupExtensionIsGroupSkewProduct : GroupSkewProductRepresentationStatement := by
-  intro extension factor hext hLebExt hLebFactor hinvExt hinvFactor hgroup
-  rcases hgroup with
-    ⟨K, groupK, topologyK, topGroupK, compactK, π, act, hfactor, hrest⟩
-  apply rohlinSkewProductTheorem extension factor
-  · exact ⟨π, hfactor⟩
-  · exact hLebExt
-  · exact hLebFactor
-  · exact hinvExt
-  · exact hinvFactor
-  · exact hext
-  · exact ErgodicFactor.of_factor_map extension factor π hext hfactor
+/-- Source: Theorem 4.5.6, printed p. 170. The group skew-product statement
+with Haar fibers is open. -/
+def compactGroupExtensionIsGroupSkewProduct : Prop := GroupSkewProductRepresentationStatement.{u}
+
+/-- The general Rohlin representation applies to a compact group quotient. -/
+theorem compactGroupExtensionIsSkewProduct (extension factor : System.{u})
+    (hext : Chapter02.IsErgodic extension)
+    (hLebExt : IsLebesgueProbabilitySpace extension.toProbabilitySpace)
+    (hLebFactor : IsLebesgueProbabilitySpace factor.toProbabilitySpace)
+    (hinvExt : IsInvertibleModNull extension) (hinvFactor : IsInvertibleModNull factor)
+    (hgroup : IsGroupExtension extension factor) : IsSkewProductExtension extension factor := by
+  obtain ⟨_, _, _, _, _, π, hπ, _⟩ := hgroup
+  exact ⟨π, hπ, rohlinSkewProductTheorem extension factor π hπ hLebExt hLebFactor
+    hinvExt hinvFactor hext (ErgodicFactor.of_factor_map extension factor π hext hπ)⟩
 
 end Section05
 end Chapter04

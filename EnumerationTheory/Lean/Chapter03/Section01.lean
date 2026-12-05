@@ -1247,21 +1247,10 @@ Littlewood conjecture: for all real `u` and `v`,
 def littlewoodConjectureStatement : Prop :=
   LittlewoodConjectureStatement
 
-/--
-Source: Remark 3.1.9, Chapter 3, Section 1.
-Einsiedler--Katok--Lindenstrauss showed that the exceptional set for
-Littlewood's conjecture has Hausdorff dimension zero. The remark introduces the
-next best-approximation property of the convergents.
--/
-theorem littlewoodExceptionalSetHausdorffDimensionZeroRemark :
-    HasHausdorffDimensionZero littlewoodExceptionalSet := by
-  intro s hs δ hδ ε hε
-  refine ⟨fun _ => Set.univ, ?_, ?_, ?_, ?_⟩
-  · exact Set.subset_iUnion_of_subset 0 (Set.subset_univ _)
-  · intro n
-    simpa using hδ
-  · simp [Real.zero_rpow hs.ne']
-  · simpa [Real.zero_rpow hs.ne'] using hε
+/-- Source: Remark 3.1.9, printed p. 123. Open formalization of the
+Einsiedler–Katok–Lindenstrauss dimension theorem for Littlewood's exceptional set. -/
+def littlewoodExceptionalSetHausdorffDimensionZeroRemark : Prop :=
+  HasHausdorffDimensionZero littlewoodExceptionalSet
 
 private theorem basis_error_best (r s q Q R : ℤ) (E F G : ℝ)
     (hQ : 0 < Q) (hR : 0 < R) (hRQ : R < Q)
@@ -2096,6 +2085,44 @@ theorem gaussPartialQuotients_expansion (u : ℝ)
       simp
   rw [← hae]
   exact ha
+
+/-- The Gauss map removes the first positive digit of the regular expansion. -/
+theorem shiftSemiconjugatesContinuedFractionMap : ShiftSemiconjugatesContinuedFractionMap := by
+  intro x a hx ha
+  have hirr := infinite_regular_expansion_irrational a x ha.1 ha
+  have hcanonical := gaussPartialQuotients_expansion x ⟨hx.1.le, hx.2.le⟩ hirr
+  have hshift := gaussPartialQuotients_expansion (gaussMapReal x)
+    (gaussMapReal_mem_gaussSpace x) (hirr.inv.sub_intCast _)
+  have heq : gaussPartialQuotients (gaussMapReal x) = gaussShiftPartials a := by
+    rw [expansion_unique a _ x ha hcanonical]
+    unfold gaussShiftPartials gaussPartialQuotients
+    congr 1
+  rwa [heq] at hshift
+
+private theorem completeQuotient_eq_completeIterate (u : ℝ) (n : ℕ) :
+    completeQuotient u n = completeIterate u n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      rw [completeQuotient, Function.iterate_succ_apply']
+      change (Int.fract (completeQuotient u n))⁻¹ = completeIterate u (n + 1)
+      rw [ih]
+      rfl
+
+/-- The continued-fraction recurrence for complete quotients, starting at `u₀ = u`. -/
+theorem completeQuotientRelations : CompleteQuotientRelations := by
+  intro u a ha n
+  have hshift := iterate_shift_expansion a u ha n
+  have hfloor := expansion_floor_eq _ _ hshift.1 hshift
+    (infinite_regular_expansion_irrational _ _ hshift.1 hshift)
+  have hhead : ((shiftPartials^[n]) a).a₀ = partialQuotient a n := by
+    cases n with
+    | zero => rfl
+    | succ n => exact iterate_shift_a0 a n
+  rw [hhead] at hfloor
+  rw [completeQuotient_eq_completeIterate, completeQuotient_eq_completeIterate]
+  rw [completeIterate, inv_inv, hfloor]
+  ring
 
 private theorem shifts_equal_of_eventuallyPeriodic (a : PartialQuotients)
     {N k : ℕ} (_hk : 0 < k)

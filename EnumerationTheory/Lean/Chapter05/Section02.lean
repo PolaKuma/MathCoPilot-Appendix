@@ -11,31 +11,29 @@ universe u v w
 
 namespace Section02
 
-/-- The complete list of conditions (2)--(18) in Theorem 5.2.5. -/
-def TransitivityCharacterizations (S : System.{u}) : Prop :=
+/-- The individual conditions (2)–(17) in Theorem 5.2.5. -/
+def TransitivityCharacterizations (S : System.{u}) : List Prop :=
   let openPairs (P : Set S.X -> Set S.X -> Prop) :=
     ∀ U V : Set S.X, IsOpen U -> IsOpen V -> U.Nonempty -> V.Nonempty -> P U V
   let forwardUnion (U : Set S.X) (first : ℕ) := ⋃ n : ℕ, (S.T^[n + first]) '' U
   let backwardUnion (U : Set S.X) (first : ℕ) := ⋃ n : ℕ, (S.T^[n + first]) ⁻¹' U
-  openPairs (fun U V => ∃ n : ℕ, 0 < n ∧ (((S.T^[n]) '' U) ∩ V).Nonempty) ∧
-  openPairs (fun U V => ∃ n : ℕ, (((S.T^[n]) '' U) ∩ V).Nonempty) ∧
-  openPairs (fun U V => ∃ n : ℕ, 0 < n ∧ (U ∩ (S.T^[n]) ⁻¹' V).Nonempty) ∧
-  (∀ U : Set S.X, IsOpen U -> U.Nonempty -> Dense (forwardUnion U 1)) ∧
-  (∀ U : Set S.X, IsOpen U -> U.Nonempty -> Dense (forwardUnion U 0)) ∧
-  (∀ U : Set S.X, IsOpen U -> U.Nonempty -> Dense (backwardUnion U 1)) ∧
-  (∀ U : Set S.X, IsOpen U -> U.Nonempty -> Dense (backwardUnion U 0)) ∧
-  (∀ A : Set S.X, IsClosed A -> IsForwardInvariant S A ->
-    A = Set.univ ∨ IsNowhereDense A) ∧
-  (∀ U : Set S.X, IsOpen U -> IsBackwardInvariant S U -> Dense U ∨ U = ∅) ∧
-  (∃ x : S.X, omegaLimitSet S x = Set.univ) ∧
-  IsDenseGDelta {x : S.X | omegaLimitSet S x = Set.univ} ∧
-  IsDenseGDelta (transitivePointSet S) ∧
-  (Function.Surjective S.T ∧ (transitivePointSet S).Nonempty) ∧
-  (nonwanderingSet S = Set.univ ∧ (transitivePointSet S).Nonempty) ∧
-  (∃ x : S.X, Dense (positiveOrbit S x)) ∧
-  openPairs (fun U V => (hittingTimeSet S U V).Infinite) ∧
-  (transitivePointSet S).Nonempty
-
+  [openPairs (fun U V => ∃ n : ℕ, 0 < n ∧ (((S.T^[n]) '' U) ∩ V).Nonempty),
+   openPairs (fun U V => ∃ n : ℕ, (((S.T^[n]) '' U) ∩ V).Nonempty),
+   openPairs (fun U V => ∃ n : ℕ, 0 < n ∧ (U ∩ (S.T^[n]) ⁻¹' V).Nonempty),
+   (∀ U : Set S.X, IsOpen U -> U.Nonempty -> Dense (forwardUnion U 1)),
+   (∀ U : Set S.X, IsOpen U -> U.Nonempty -> Dense (forwardUnion U 0)),
+   (∀ U : Set S.X, IsOpen U -> U.Nonempty -> Dense (backwardUnion U 1)),
+   (∀ U : Set S.X, IsOpen U -> U.Nonempty -> Dense (backwardUnion U 0)),
+   (∀ A : Set S.X, IsClosed A -> IsForwardInvariant S A ->
+     A = Set.univ ∨ IsNowhereDense A),
+   (∀ U : Set S.X, IsOpen U -> IsBackwardInvariant S U -> Dense U ∨ U = ∅),
+   (∃ x : S.X, omegaLimitSet S x = Set.univ),
+   IsDenseGDelta {x : S.X | omegaLimitSet S x = Set.univ},
+   IsDenseGDelta (transitivePointSet S),
+   Function.Surjective S.T ∧ (transitivePointSet S).Nonempty,
+   nonwanderingSet S = Set.univ ∧ (transitivePointSet S).Nonempty,
+   (∃ x : S.X, Dense (positiveOrbit S x)),
+   openPairs (fun U V => (hittingTimeSet S U V).Infinite)]
 
 /-- Source: Definition 5.2.1, Chapter 5, Section 2. -/
 def fixedPointDefinition (S : System.{u}) (x : S.X) : Prop :=
@@ -92,7 +90,7 @@ def transitivityPointTransitivityRemark : Prop :=
       transitivePointSet S = {a 0} ∧
       pointTransitivity S ∧ ¬ IsTopologicallyTransitive S) ∧
   (∃ S : System.{0}, ∃ e : S.X ≃ₜ tentPeriodicSet,
-      IsTopologicalSystem S ∧
+      Continuous S.T ∧
       (∀ x : S.X, (e (S.T x) : ℝ) = tentMap (e x : ℝ)) ∧
       IsTopologicallyTransitive S ∧ ¬ pointTransitivity S) ∧
   (∀ S : System.{u}, HasNoIsolatedPoints S ->
@@ -110,7 +108,7 @@ transitive points.
 -/
 theorem topologicalTransitivityEquivalentCharacterizations (S : System.{u}) :
     IsCompactTopologicalSystem S ->
-    (IsTopologicallyTransitive S ↔ TransitivityCharacterizations S) ∧
+    (∀ P ∈ TransitivityCharacterizations S, IsTopologicallyTransitive S ↔ P) ∧
     (IsTopologicallyTransitive S -> (transitivePointSet S).Nonempty) ∧
     ((∀ x : S.X, ¬ IsOpen ({x} : Set S.X)) ->
       (IsTopologicallyTransitive S ↔ (transitivePointSet S).Nonempty)) := by
@@ -118,8 +116,8 @@ theorem topologicalTransitivityEquivalentCharacterizations (S : System.{u}) :
 
 /--
 Source: Remark 5.2.6, Chapter 5, Section 2.
-The transitive points and full omega-limit points are described as countable
-intersections of open dense sets with respect to a countable basis.
+The transitive points and full omega-limit points are described using a
+countable basis and inverse images of its open sets.
 -/
 def transitivePointsGdeltaFormulaRemark (S : System.{u}) : Prop :=
   IsTopologicalSystem S ->

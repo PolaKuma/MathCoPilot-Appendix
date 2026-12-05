@@ -22,9 +22,10 @@ import relationships, and links back to the corresponding GitHub source.
 
 ## Source snapshot
 
-The Lean sources are published byte-for-byte as supplied for this appendix.
-Repository packaging, continuous integration, and documentation generation do
-not rename, reformat, or otherwise rewrite the existing `.lean` files.
+The original appendix snapshot is Git commit `87a5f53`. The current sources
+include statement corrections, proof repairs, and reusable foundations. See
+[Source alignment review](EnumerationTheory/Documents/SEMANTIC_AUDIT.md) and the
+[textbook source index](reports/source-coverage.tsv).
 
 The paper's Table 3 reports the narrower post-deployment snapshot comprising
 the two DG workloads and textbook Chapters 0--4:
@@ -41,52 +42,38 @@ the two DG workloads and textbook Chapters 0--4:
 | **Paper reporting snapshot** | **396** | **140,153** |
 
 Those figures reproduce Table 3 exactly. They count the workload bodies and
-exclude aggregate entry modules. The complete repository snapshot is larger
-because it additionally includes Chapters 5--9, MCMC material, tests, aggregate
-entries, the DG audit entry, and shared boundary files:
-
-| Scope | Lean files | Physical lines | Nonblank lines |
-|---|---:|---:|---:|
-| `EnumerationTheory/Lean` | 487 | 154,796 | 144,599 |
-| `EnumerationTheory/share/Lean` | 3 | 213 | 185 |
-| `DG` | 21 | 7,873 | 7,451 |
-| **Total** | **511** | **162,882** | **152,235** |
-
-The committed integrity manifest records a SHA-256 digest for every Lean file.
-Its aggregate digest is:
-
-```text
-0cc53625771977948cd03718846920f02360a9d9f674cf593191475e4149e091
-```
-
-Verify the snapshot with:
+exclude aggregate entry modules. The committed [source manifest](reports/source-integrity.json) records the current
+file counts, line counts, and SHA-256 digests. Verify it with:
 
 ```bash
-python scripts/source_integrity.py
+python3 scripts/source_integrity.py
 ```
 
 ## Repository layout
 
 ```text
-DG/                           Two verified DG theorem developments
+DG/                           Two DG theorem developments
+DG/DGFoundation/              Interval, Sobolev, and polynomial foundations
 EnumerationTheory/Lean/       Chapter 0--9 formalization source tree
+EnumerationTheory/Lean/TextbookFoundation/  Shared dynamics definitions
 EnumerationTheory/share/Lean/ Explicit shared formalization boundaries
-EnumerationTheory/Documents/  Verification and staging notes
-reports/                      Machine-readable source integrity manifest
+EnumerationTheory/Documents/  Source alignment and staging notes
+reports/                      Source index, integrity manifest, and build results
 scripts/                      Reproducibility utilities
 ```
 
-The directory name `EnumerationTheory` is retained as part of the frozen source
-snapshot. Its `Textbook.lean` entry describes the Chapter 0--9 formalization of
-*Ergodic Theory and Its Applications*.
+`Textbook.lean` imports the Chapter 0–9 sections of *Ergodic Theory and Its
+Applications*. The foundations follow the dependency direction used by
+[Paper2Lean](https://github.com/TTony2019/OptPaper), with the existing Lean
+namespaces retained for the shared declarations.
 
 ## Reproduce the Lean build
 
 The project is pinned to Lean 4.28.0 and matching Mathlib/doc-gen4 releases.
 
 ```bash
-lake update
-lake build AuditExp1Exp2 Textbook
+lake exe cache get
+lake build AuditExp1Exp2 Textbook Chapter02.AllModules
 ```
 
 On Windows, run `chcp 65001` before `lake update` if the local console still
@@ -98,28 +85,25 @@ The DG audit entry prints the axioms of the public theorems:
 lake env lean DG/AuditExp1Exp2.lean
 ```
 
-Generate the two public documentation entry closures with:
+Generate the documentation for both libraries with:
 
 ```bash
-lake build Textbook:docs AuditExp1Exp2:docs
+lake build EnumerationTheory:docs DG:docs
 ```
 
 ## Verification status
 
-“Builds successfully” and “contains no incomplete proofs” are reported
-separately.
-
-- The public chapter entries and `Textbook.lean` are recorded as compiling
-  successfully in `EnumerationTheory/Lean/VERIFICATION.md`.
-- Chapters 00, 01, and 03 are clean at their public entries.
-- Chapters 02 and 04 have documented external axiom boundaries.
-- Chapters 05--09 compile but contain documented `sorry` declarations.
-- The 21 DG files contain no `sorry` declarations and no custom `axiom`
-  declarations.
-
-See
-[`EnumerationTheory/Lean/VERIFICATION.md`](EnumerationTheory/Lean/VERIFICATION.md)
-for the chapter-by-chapter snapshot and exact proof-risk boundaries.
+- DG-1 records the printed quantifiers in
+  [`Exp1.theorem1AsStated`](DG/Exp1SobolevSpace.lean). The proved version
+  fixes the time horizon in
+  [`Exp1.sobolev_global_main_theorem_DGSpace`](DG/Exp1SobolevSpace.lean).
+- DG-2 proves the reference and physical cell estimates in
+  [`Exp2.standard_main_theorem`](DG/Exp2StandardSobolev.lean).
+- Chapters 2 and 4 use the documented literature axioms. The correct
+  Hausdorff-dimension statement in Chapter 3 is open. Chapters 5–9 retain the
+  prior proof placeholders.
+- [`VERIFICATION.md`](EnumerationTheory/Lean/VERIFICATION.md) gives the
+  build targets and proof boundaries.
 
 ## Citation
 

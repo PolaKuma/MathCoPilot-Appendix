@@ -1,11 +1,13 @@
-import Chapter00.Section06
-import Chapter09.Section10
+import Chapter00.AllSections
+import Chapter01.AllSections
+import Chapter02.AllSections
+import Chapter03.AllSections
+import Chapter04.AllSections
+import Chapter05.AllSections
+import Chapter06.AllSections
+import Chapter07.AllSections
+import Chapter08.AllSections
+import Chapter09.AllSections
 
-/-!
-Top-level import endpoint for the statement library corresponding to Chapters
-0--9 of *Ergodic Theory and Its Applications*.
-
-This module deliberately adds no mathematical declarations.  Its purpose is to
-make one Lean check cover both the Chapter 0 prerequisite chain and the
-Chapters 1--9 dynamics chain.
--/
+/-! Public import for the textbook-facing statements and proofs of Chapters 0–9
+of *Ergodic Theory and Its Applications*. -/

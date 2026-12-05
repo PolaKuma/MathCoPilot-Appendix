@@ -46,16 +46,14 @@ def measurePreservingSystemConjugacy (M N : System.{u}) : Prop :=
   IsSystemConjugate M N
 
 /--
-Source: Proposition 4.2.3, Chapter 4, Section 2.
+Source: Remark 4.2.3, Chapter 4, Section 2.
 An isomorphism of systems implies conjugacy, and each factor map induces a
 homomorphism of measure-algebra systems.
 -/
 theorem systemIsomorphismAndFactorMapsInduceMeasureAlgebraMaps
     (M N : System.{u}) (π : M.X -> N.X) :
     (Chapter01.IsIsomorphicSystems M N -> IsSystemConjugate M N) ∧
-      (Chapter01.IsFactorMap M N π ->
-        ∃ Φ : MeasureAlgebraHomData (inducedMeasureAlgebra N.toProbabilitySpace)
-          (inducedMeasureAlgebra M.toProbabilitySpace), IsMeasureAlgebraHom Φ) := by
+      (Chapter01.IsFactorMap M N π -> IsSemiConjugateSystem N M) := by
   exact ⟨MeasureAlgebraPullback.isomorphism_of_system_isomorphism M N,
     MeasureAlgebraPullback.hom_of_factor_map M N π⟩
 

@@ -97,6 +97,13 @@ def IsProductJoining (M : MeasurableSystem.{u}) (N : MeasurableSystem.{v})
     (J : JoiningData M N) : Prop :=
   IsJoining M N J ∧ J.measure = M.μ.prod N.μ
 
+/-- View a joining as a Borel measure when the carriers have compatible
+compact metric topologies. -/
+def joiningAsBorelMeasure {M : MeasurableSystem.{u}} {N : MeasurableSystem.{v}}
+    [TopologicalSpace M.X] [TopologicalSpace N.X] (J : JoiningSpace M N) :
+    MeasureOn (M.X × N.X) :=
+  ⟨@Measure.map (M.X × N.X) (M.X × N.X) _ (borel (M.X × N.X)) id J.1.measure⟩
+
 def JoiningSpaceTopologyProperties (M : MeasurableSystem.{u})
     (N : MeasurableSystem.{v}) : Prop :=
   Chapter00.CountablyGeneratedFamily M.𝓧 ∧
@@ -112,7 +119,14 @@ def JoiningSpaceTopologyProperties (M : MeasurableSystem.{u})
            ∀ A : Set M.X, MeasurableSet A →
            ∀ B : Set N.X, MeasurableSet B →
              Tendsto (fun n => (Jseq n).1.measure (A ×ˢ B)) atTop
-               (nhds (J.1.measure (A ×ˢ B))))
+               (nhds (J.1.measure (A ×ˢ B)))) ∧
+      (letI := τ
+       ∀ (_ : MetricSpace M.X) (_ : MetricSpace N.X),
+       ∀ (_ : CompactSpace M.X) (_ : CompactSpace N.X),
+       ∀ (_ : BorelSpace M.X) (_ : BorelSpace N.X),
+         Continuous M.T → Continuous N.T →
+           Chapter06.IsTopologicalEmbedding
+             (joiningAsBorelMeasure : JoiningSpace M N → MeasureOn (M.X × N.X)))
 
 abbrev MultipleJoiningData {ι : Type w} (M : ι → MeasurableSystem.{u}) :=
   Measure ((i : ι) → (M i).X)

@@ -11,8 +11,7 @@ universe u v
 theorem hom_of_factor_map
     (M : System.{u}) (N : System.{v}) (π : M.X → N.X)
     (hπ : Chapter01.IsFactorMap M N π) :
-    ∃ Φ : MeasureAlgebraHomData (inducedMeasureAlgebra N.toProbabilitySpace)
-        (inducedMeasureAlgebra M.toProbabilitySpace), IsMeasureAlgebraHom Φ := by
+    IsSemiConjugateSystem N M := by
   rcases hπ with ⟨hM, hN, M₁, M₂, hM₁, hM₂, hMT, hNT, hfull, hintertwine⟩
   letI : MeasureTheory.IsProbabilityMeasure M.μ := hM.1
   letI : MeasureTheory.IsProbabilityMeasure N.μ := hN.1
@@ -35,7 +34,7 @@ theorem hom_of_factor_map
   let Φ : MeasureAlgebraHomData (inducedMeasureAlgebra N.toProbabilitySpace)
       (inducedMeasureAlgebra M.toProbabilitySpace) :=
     { map := fun B => ⟨pull B, hpull_meas B⟩ }
-  refine ⟨Φ, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Φ, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro B C hBC
     change M.μ (Chapter00.symmDiff (pull B) (pull C)) = 0
     rw [show Chapter00.symmDiff (pull B) (pull C) =
@@ -79,6 +78,24 @@ theorem hom_of_factor_map
   · intro B
     change (M.μ (pull B)).toReal = (N.μ B.1).toReal
     rw [hpull_measure]
+
+  · intro B
+    simp only [inducedMeasureAlgebraSystem, dif_pos hN.2.measurable,
+      dif_pos hM.2.measurable]
+    change M.μ (Chapter00.symmDiff
+      (pull ⟨N.T ⁻¹' B.1, B.2.preimage hN.2.measurable⟩)
+      (M.T ⁻¹' pull B)) = 0
+    apply MeasureTheory.measure_mono_null (t := M₁ᶜ) ?_ hM₁c
+    intro x hx
+    simp only [Chapter00.symmDiff, Set.mem_union, Set.mem_diff,
+      Set.mem_compl_iff, Set.mem_preimage] at hx ⊢
+    have hcore (hxM : x ∈ M₁) :
+        x ∈ pull ⟨N.T ⁻¹' B.1, B.2.preimage hN.2.measurable⟩ ↔ M.T x ∈ pull B := by
+      have hx₂ := hπcore x hxM
+      simp [pull, hxM, hx₂, hMT x hxM, hintertwine x hxM, hNT _ hx₂]
+    rcases hx with hx | hx
+    · exact fun hxM => hx.2 ((hcore hxM).mp hx.1)
+    · exact fun hxM => hx.2 ((hcore hxM).mpr hx.1)
 
 theorem isomorphism_of_system_isomorphism
     (M : System.{u}) (N : System.{v})

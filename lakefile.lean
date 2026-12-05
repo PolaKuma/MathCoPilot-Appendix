@@ -28,7 +28,10 @@ lean_lib EnumerationTheory where
     `Chapter07,
     `Chapter08,
     `Chapter09,
-    `Textbook
+    `Textbook,
+    `TextbookFoundation.MeasurePreservingSystem,
+    `TextbookFoundation.NilSystems,
+    `TextbookFoundation.TopologicalSystem
   ]
   globs := #[
     `Chapter00,
@@ -42,7 +45,8 @@ lean_lib EnumerationTheory where
     `Chapter08,
     `Chapter09,
     `Textbook,
-    .submodules `MCMC
+    .submodules `MCMC,
+    .submodules `TextbookFoundation
   ]
 
 @[default_target]
@@ -50,6 +54,8 @@ lean_lib DG where
   srcDir := "DG"
   roots := #[
     `AuditExp1Exp2,
+    `DGFoundation.IntervalSobolev,
+    `DGFoundation.Polynomial,
     `Exp1,
     `Exp1Core,
     `Exp1Differentiation,
@@ -68,6 +74,7 @@ lean_lib DG where
     `Exp2FiniteCoordinates,
     `Exp2NormProbe,
     `Exp2StandardSobolev,
+    `Exp2SourceStatements,
     `Exp2Trace,
     `Exp2TraceBoundProbe
   ]

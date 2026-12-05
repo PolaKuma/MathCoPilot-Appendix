@@ -7,101 +7,6 @@ open MeasureTheory Set Filter
 
 noncomputable section
 
-namespace Exp2
-
-/-- Regard a test function supported in a smaller open set as a test function
-in a larger open set.  The underlying smooth compactly supported function is
-unchanged. -/
-def testFunctionMonoOpen {Ω₁ Ω₂ : TopologicalSpace.Opens ℝ}
-    (hΩ : (Ω₁ : Set ℝ) ⊆ (Ω₂ : Set ℝ))
-    (φ : TestFunction Ω₁ ℝ ⊤) : TestFunction Ω₂ ℝ ⊤ where
-  toFun := φ
-  contDiff' := φ.contDiff
-  hasCompactSupport' := φ.hasCompactSupport
-  tsupport_subset' := φ.tsupport_subset.trans hΩ
-
-@[simp] theorem testFunctionMonoOpen_apply
-    {Ω₁ Ω₂ : TopologicalSpace.Opens ℝ}
-    (hΩ : (Ω₁ : Set ℝ) ⊆ (Ω₂ : Set ℝ))
-    (φ : TestFunction Ω₁ ℝ ⊤) (x : ℝ) :
-    testFunctionMonoOpen hΩ φ x = φ x := rfl
-
-/-- An integral whose integrand is supported in a smaller open set is
-unchanged when the ambient restricted measure is enlarged. -/
-theorem integral_restrict_eq_of_tsupport_subset
-    {Ω₁ Ω₂ : TopologicalSpace.Opens ℝ}
-    (hΩ : (Ω₁ : Set ℝ) ⊆ (Ω₂ : Set ℝ))
-    {F : ℝ → ℝ} (hF : Function.support F ⊆ (Ω₁ : Set ℝ)) :
-    (∫ x, F x ∂(volume.restrict (Ω₁ : Set ℝ))) =
-      ∫ x, F x ∂(volume.restrict (Ω₂ : Set ℝ)) := by
-  calc
-    _ = ∫ x, (Ω₁ : Set ℝ).indicator F x ∂volume :=
-      (integral_indicator (μ := volume) Ω₁.2.measurableSet).symm
-    _ = ∫ x, (Ω₂ : Set ℝ).indicator F x ∂volume := by
-      apply integral_congr_ae
-      filter_upwards with x
-      by_cases hx₁ : x ∈ (Ω₁ : Set ℝ)
-      · have hx₂ := hΩ hx₁
-        simp [hx₁, hx₂]
-      · have hFx : F x = 0 := by
-          by_contra hne
-          exact hx₁ (hF hne)
-        by_cases hx₂ : x ∈ (Ω₂ : Set ℝ)
-        · simp [Set.indicator, hx₁, hx₂, hFx]
-        · simp [Set.indicator, hx₁, hx₂]
-    _ = _ := integral_indicator (μ := volume) Ω₂.2.measurableSet
-
-/-- Distributional weak derivatives are local: restriction from a larger
-open interval to a smaller one preserves the weak-derivative relation. -/
-theorem WeakDerivativeOn.mono_open
-    {Ω₁ Ω₂ : TopologicalSpace.Opens ℝ}
-    (hΩ : (Ω₁ : Set ℝ) ⊆ (Ω₂ : Set ℝ))
-    {f g : ℝ → ℝ} (hfg : WeakDerivativeOn Ω₂ f g) :
-    WeakDerivativeOn Ω₁ f g := by
-  intro φ
-  let ψ : TestFunction Ω₂ ℝ ⊤ := testFunctionMonoOpen hΩ φ
-  have hweak := hfg ψ
-  have hleftSupport :
-      Function.support (fun x ↦ f x * deriv φ x) ⊆ (Ω₁ : Set ℝ) := by
-    intro x hx
-    have hderiv : deriv φ x ≠ 0 := by
-      intro hz
-      exact hx (by simp [hz])
-    exact φ.tsupport_subset (support_deriv_subset hderiv)
-  have hrightSupport :
-      Function.support (fun x ↦ g x * φ x) ⊆ (Ω₁ : Set ℝ) := by
-    intro x hx
-    have hφ : φ x ≠ 0 := by
-      intro hz
-      exact hx (by simp [hz])
-    exact φ.tsupport_subset (subset_tsupport _ hφ)
-  have hleft := integral_restrict_eq_of_tsupport_subset hΩ hleftSupport
-  have hright := integral_restrict_eq_of_tsupport_subset hΩ hrightSupport
-  simpa [ψ, WeakDerivativeOn, hleft, hright] using hweak
-
-/-- Weak derivatives on an arbitrary open set are invariant under changing
-both representatives almost everywhere. -/
-theorem WeakDerivativeOn.congr_ae {Ω : TopologicalSpace.Opens ℝ}
-    {f f' g g' : ℝ → ℝ} (hfg : WeakDerivativeOn Ω f g)
-    (hff' : f =ᵐ[volume.restrict (Ω : Set ℝ)] f')
-    (hgg' : g =ᵐ[volume.restrict (Ω : Set ℝ)] g') :
-    WeakDerivativeOn Ω f' g' := by
-  intro φ
-  calc
-    (∫ x, f' x * deriv φ x ∂(volume.restrict (Ω : Set ℝ))) =
-        ∫ x, f x * deriv φ x ∂(volume.restrict (Ω : Set ℝ)) := by
-          apply integral_congr_ae
-          filter_upwards [hff'] with x hx
-          rw [hx]
-    _ = -(∫ x, g x * φ x ∂(volume.restrict (Ω : Set ℝ))) := hfg φ
-    _ = -(∫ x, g' x * φ x ∂(volume.restrict (Ω : Set ℝ))) := by
-          congr 1
-          apply integral_congr_ae
-          filter_upwards [hgg'] with x hx
-          rw [hx]
-
-end Exp2
-
 namespace Exp1
 
 /-- The complete global integer-order Sobolev space `Hⁿ(0,1)`, represented
@@ -430,10 +335,8 @@ theorem GlobalSobolev.toConcreteCell_seminorm_eq {n N : ℕ}
         (volume.restrict (meshCell mesh j : Set ℝ))).toReal
   simp [hn.ne']
 
-/-- The original theorem's “sufficiently smooth periodic solution”, now
-stated with one global standard Sobolev class at each time.  In contrast with
-`SmoothPeriodicAdvectionSolution`, this structure contains no mesh, cell,
-local representative, projection estimate, or broken-norm assumption.
+/-- A smooth periodic solution with its global standard Sobolev classes for
+`u` and `u_t` at each time.
 
 The classical derivative fields express the PDF's smooth PDE solution.
 The two global `H^(K+1)` trajectories are exactly the spatial regularity used
@@ -562,8 +465,8 @@ def toConcreteSolution
 
 end SobolevPeriodicAdvectionSolution
 
-/-- Exp.1 exactly over the complete global Sobolev space, with no
-mesh-indexed regularity assumptions. -/
+/-- Exp.1 for smooth periodic advection with global Sobolev regularity. The
+Gronwall argument in the source gives a constant for each fixed `T`. -/
 theorem sobolev_global_main_theorem (K : ℕ) {a ρ : ℝ}
     (ha : 0 < a) (hρ : 1 ≤ ρ) :
     ∀ T : ℝ, 0 < T →
@@ -605,5 +508,38 @@ theorem sobolev_global_main_theorem_DGSpace (K : ℕ) {a ρ : ℝ}
   intro N mesh hmesh uh huh hinitial
   simpa [DGSpaceTrajectory.at] using
     hestimate mesh hmesh uh.1 huh hinitial
+
+/-- Theorem 1, §1.2 of Exp.1, with the quantifiers in their printed order.
+The exact solution `u` is fixed and satisfies the regularity assumptions on
+every finite horizon. One mesh-independent constant must work at every time. -/
+def theorem1AsStated (K : ℕ) (a ρ : ℝ) : Prop :=
+  0 < a → 1 ≤ ρ →
+    ∀ u : ℝ → ℝ → ℝ,
+      (∀ T : ℝ, 0 < T →
+        ∃ solution : SobolevPeriodicAdvectionSolution K a T, solution.u = u) →
+      ∃ C : ℝ, 0 ≤ C ∧
+        ∀ T : ℝ, ∀ hT : 0 < T,
+          ∀ {N : ℕ} (mesh : PeriodicMesh N), IsQuasiUniform ρ mesh →
+          ∀ uh : DGSpaceTrajectory K mesh T,
+            IsSemiDiscreteUpwindDGSpace K a T mesh uh →
+            HasGaussRadauInitialDataSpace K mesh u uh →
+            Exp2.l2NormOn Exp2.referenceCell
+                (assembleGlobal mesh
+                  (fun j x ↦ u x T - (uh.at T ⟨hT.le, le_rfl⟩).1 j x)) ≤
+              C * mesh.meshSize ^ (K + 1)
+
+/-- Equation (6) of Exp.1, including the mesh-size-weighted essential
+supremum term. The open-cell representative suffices for both norms. -/
+def projectionEstimate6AsStated (K : ℕ) (ρ : ℝ) : Prop :=
+  1 ≤ ρ →
+    ∀ w : ℝ → ℝ, ContDiffOn ℝ ⊤ w (Set.Icc 0 1) →
+      ∃ C : ℝ, 0 ≤ C ∧
+        ∀ {N : ℕ} (mesh : PeriodicMesh N), IsQuasiUniform ρ mesh →
+          ∀ projection : DGField N,
+            IsLocalGaussRadauProjection K mesh w projection →
+            let error := assembleGlobal mesh (fun j x ↦ w x - projection j x)
+            let μ := volume.restrict (Exp2.referenceCell : Set ℝ)
+            eLpNorm error 2 μ + ENNReal.ofReal mesh.meshSize * eLpNorm error ⊤ μ ≤
+              ENNReal.ofReal (C * mesh.meshSize ^ (K + 1))
 
 end Exp1

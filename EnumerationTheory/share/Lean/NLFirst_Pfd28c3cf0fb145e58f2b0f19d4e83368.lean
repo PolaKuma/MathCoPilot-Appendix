@@ -13,7 +13,7 @@ universe u
 Exact external mathematical inputs used by Chapter 4, Sections 3--6.
 
 The source-alignment record for every field is
-`.mathcopilot/prior_research/MathCopilotPrior.chapter04_results.md`.
+`EnumerationTheory/share/Documents/NLFirst_Pfd28c3cf0fb145e58f2b0f19d4e83368.md`.
 The record keeps one explicit and auditable trust boundary for the
 research-scale theorems that the textbook itself treats as foundational.
 -/

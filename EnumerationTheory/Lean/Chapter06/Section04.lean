@@ -1,4 +1,5 @@
 import Chapter06.Section03
+import TextbookFoundation.NilSystems
 
 noncomputable section
 
@@ -27,13 +28,14 @@ def uniqueInvariantMeasureIsErgodicRemark (S : System.{u}) : Prop :=
 Source: Theorem 6.4.2, Chapter 6, Section 4.
 Unique ergodicity is equivalent to uniform convergence of all Birkhoff averages
 to constants, pointwise convergence of all such averages to constants, and
-uniform empirical equidistribution of all orbits toward one invariant measure.
+pointwise empirical equidistribution of every orbit toward one invariant measure.
 -/
 theorem uniqueErgodicityEquivalentCharacterizations (S : System.{u}) :
-    IsUniquelyErgodic S ↔
-      BirkhoffAveragesConvergeUniformlyToConstant S ∧
-        BirkhoffAveragesConvergePointwiseToConstant S ∧
-          ∃ μ : MeasureOn S.X, IsInvariantMeasure S μ ∧ EveryOrbitEquidistributesTo S μ := by
+    Chapter05.IsTopologicalSystem S ->
+      (IsUniquelyErgodic S ↔ BirkhoffAveragesConvergeUniformlyToConstant S) ∧
+      (IsUniquelyErgodic S ↔ BirkhoffAveragesConvergePointwiseToConstant S) ∧
+      (IsUniquelyErgodic S ↔ ∃ μ : MeasureOn S.X,
+        IsInvariantMeasure S μ ∧ EveryOrbitEquidistributesTo S μ) := by
   sorry
 
 /--
@@ -107,14 +109,47 @@ theorem aperiodicCircleHomeomorphismUniquelyErgodicSemiconjugateRotation :
               Function.Bijective φ) := by
   sorry
 
-/--
-Source: Example 6.4.9, Chapter 6, Section 4.
-Skew torus maps, minimal nilsystems, horocycle systems, Morse systems, Chacon
-systems, and regular almost automorphic systems provide further strictly
-ergodic examples.
--/
+/-- A Lipschitz circle map of nonzero degree, expressed by its continuous lift. -/
+def IsNonzeroDegreeCircleMap (φ : AddCircle (1 : ℝ) → AddCircle (1 : ℝ)) : Prop :=
+  (∃ L : NNReal, LipschitzWith L φ) ∧
+  ∃ F : ℝ → ℝ, Continuous F ∧ ∃ d : ℤ, d ≠ 0 ∧
+    (∀ x : ℝ, (F x : AddCircle (1 : ℝ)) = φ (x : AddCircle (1 : ℝ))) ∧
+    ∀ x : ℝ, F (x + 1) = F x + d
+
+def skewTorusSystem (α : ℝ) (φ : AddCircle (1 : ℝ) → AddCircle (1 : ℝ)) : System.{0} where
+  X := AddCircle (1 : ℝ) × AddCircle (1 : ℝ)
+  topology := inferInstance
+  T := fun p => (p.1 + (α : AddCircle (1 : ℝ)), p.2 + φ p.1)
+
+/-- Regularity means that almost every fiber over the maximal equicontinuous
+factor is a singleton, for that factor's invariant probability measure. -/
+def IsRegularAlmostAutomorphicSystem (S : System.{u}) : Prop :=
+  Chapter05.IsMinimalSystem S ∧
+    ∃ Q : System.{u}, ∃ π : S.X → Q.X, ∃ μ : MeasureOn Q.X,
+      Chapter05.IsFactorMap S Q π ∧ IsUniquelyErgodic Q ∧ IsInvariantMeasure Q μ ∧
+      (∃ _ : PseudoMetricSpace Q.X, Chapter05.IsEquicontinuous Q) ∧
+      (∀ R : System.{u}, ∀ ψ : S.X → R.X, Chapter05.IsFactorMap S R ψ →
+        (∃ _ : PseudoMetricSpace R.X, Chapter05.IsEquicontinuous R) →
+        ∃ σ : Q.X → R.X, Chapter05.IsFactorMap Q R σ ∧ ψ = σ ∘ π) ∧
+      μ.measure {y : Q.X | (π ⁻¹' {y}).Subsingleton} = 1
+
+/-- Source: Example 6.4.9, printed p. 237. Six further classes of strictly
+ergodic systems in the textbook's list. -/
 theorem furtherStrictlyErgodicExamples :
-    ∃ S : System.{0}, IsStrictlyErgodic S ∧ Chapter05.IsMSystem S := by
+    (∀ (α : ℝ) (φ : AddCircle (1 : ℝ) → AddCircle (1 : ℝ)),
+      Irrational α → IsNonzeroDegreeCircleMap φ → IsStrictlyErgodic (skewTorusSystem α φ)) ∧
+    (∀ (S : System.{u}) (d : ℕ), Chapter05.IsMinimalSystem S →
+      Chapter09.IsNilTranslationSystem S d → IsStrictlyErgodic S) ∧
+    (∀ M : Chapter05.Section01.CompactSL2QuotientModel.{u},
+      IsStrictlyErgodic {
+        X := M.X
+        topology := M.topology
+        T := M.action (Chapter05.Section01.horocycleMatrix 1) }) ∧
+    (∃ S : System.{0}, Chapter05.IsSubstitutionSystem S Chapter05.morseSubstitution ∧
+      Chapter05.IsGeneratedByWordTower S Chapter05.morseWords ∧ IsStrictlyErgodic S) ∧
+    (∃ S : System.{0}, Chapter05.IsGeneratedByWordTower S Chapter05.chaconWords ∧
+      IsStrictlyErgodic S) ∧
+    ∀ S : System.{u}, IsRegularAlmostAutomorphicSystem S → IsStrictlyErgodic S := by
   sorry
 
 /-- Source: Definition 6.4.10, Chapter 6, Section 4. -/

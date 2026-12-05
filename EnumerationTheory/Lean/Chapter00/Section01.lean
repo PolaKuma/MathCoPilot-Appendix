@@ -1424,7 +1424,7 @@ A sigma-algebra on a nonempty set is a family containing the whole space,
 closed under complements, and closed under countable unions.
 -/
 def sigmaAlgebraDefinition {X : Type u} (𝓧 : SetFamily X) : Prop :=
-  IsSigmaAlgebraFamily 𝓧
+  Nonempty X ∧ IsSigmaAlgebraFamily 𝓧
 
 /--
 Source: Definition 0.1.2, Chapter 0, Section 1.
@@ -1481,25 +1481,27 @@ theorem finiteUniformProbabilityExample (n : ℕ) (hn : 0 < n) :
       PMF.toMeasure_apply_singleton p i (measurableSet_singleton i)
     _ = (n : ENNReal)⁻¹ := by simp [p]
 
-/-- Source: Example 0.1.5(3). Counting measure counts finite sets. -/
+/-- Source: Example 0.1.5(3). Counting measure gives the extended cardinality of
+any measurable set, including an infinite set. -/
 theorem countingMeasureExample {X : Type u} [MeasurableSpace X]
-    [MeasurableSingletonClass X] (A : Set X) (hA : A.Finite) :
-    MeasureTheory.Measure.count A = A.ncard := by
-  rw [MeasureTheory.Measure.count_apply_finite A hA]
-  norm_cast
-  exact (Set.ncard_eq_toFinset_card A hA).symm
+    (A : Set X) (hA : MeasurableSet A) :
+    MeasureTheory.Measure.count A = A.encard :=
+  MeasureTheory.Measure.count_apply hA
 
-/-- Source: Example 0.1.5(4). The Dirac measure at a point is a probability measure. -/
-theorem diracProbabilityMeasureExample {X : Type u} [MeasurableSpace X]
-    (x : X) [MeasurableSingletonClass X] :
-    MeasureTheory.IsProbabilityMeasure (MeasureTheory.Measure.dirac x) := by
-  infer_instance
+/-- Source: Example 0.1.5(4). The Dirac measure at a point is a probability
+measure with the specified value on every measurable set. -/
+theorem diracProbabilityMeasureExample {X : Type u} [MeasurableSpace X] (x : X) :
+    MeasureTheory.IsProbabilityMeasure (MeasureTheory.Measure.dirac x) ∧
+    ∀ A : Set X, MeasurableSet A →
+      MeasureTheory.Measure.dirac x A = A.indicator 1 x :=
+  ⟨inferInstance, fun _ hA ↦ MeasureTheory.Measure.dirac_apply' x hA⟩
 
-/-- Source: Example 0.1.5(1). The one-point trivial probability space. -/
-theorem trivialProbabilitySpaceExample :
-    MeasureTheory.IsProbabilityMeasure
-      (@MeasureTheory.Measure.dirac PUnit ⊤ PUnit.unit) := by
-  infer_instance
+/-- Source: Example 0.1.5(1). Every nonempty set with the trivial sigma-algebra
+carries a probability measure. -/
+theorem trivialProbabilitySpaceExample (X : Type u) [Nonempty X] :
+    ∃ μ : @MeasureTheory.Measure X ⊥, MeasureTheory.IsProbabilityMeasure μ := by
+  letI : MeasurableSpace X := ⊥
+  exact ⟨MeasureTheory.Measure.dirac (Classical.choice (inferInstance : Nonempty X)), inferInstance⟩
 
 /-- Source: Example 0.1.5(5). Lebesgue measure of the unit interval is one. -/
 theorem unitIntervalLebesgueProbabilityExample :

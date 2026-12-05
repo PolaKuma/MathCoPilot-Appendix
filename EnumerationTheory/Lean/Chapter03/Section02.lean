@@ -41,6 +41,12 @@ notation `pₙ(x), qₙ(x)` and complete quotients.
 def continuedFractionShiftSemiconjugacyAndCompleteQuotientsRemark : Prop :=
   ShiftSemiconjugatesContinuedFractionMap ∧ CompleteQuotientRelations
 
+/-- The shift relation and the complete-quotient recurrence used in Remark 3.2.3
+and equations (3.2.7)–(3.2.8). -/
+theorem continuedFractionShiftSemiconjugacyAndCompleteQuotients :
+    continuedFractionShiftSemiconjugacyAndCompleteQuotientsRemark :=
+  ⟨Section01.shiftSemiconjugatesContinuedFractionMap, Section01.completeQuotientRelations⟩
+
 /--
 Source: Theorem 3.2.4, Chapter 3, Section 2.
 The continued fraction system `([0,1], B([0,1]), μ, T)` is ergodic.

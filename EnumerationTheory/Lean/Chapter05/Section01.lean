@@ -12,6 +12,27 @@ universe u v w
 namespace Section01
 
 
+/-- Source: §5.1.1. A continuous group or monoid action on a compact
+Hausdorff phase space. `MulAction` supplies the identity and action laws. -/
+def isTopologicalAction (G : Type u) (X : Type v) [Monoid G]
+    [TopologicalSpace G] [ContinuousMul G] [TopologicalSpace X] [MulAction G X] : Prop :=
+  IsCompact (Set.univ : Set X) ∧ T2Space X ∧
+    Continuous (fun p : G × X => p.1 • p.2)
+
+/-- The factor map of Definition 5.1.1 for actions of the same monoid. -/
+def topologicalActionFactorMap {G : Type u} {X : Type v} {Y : Type w}
+    [Monoid G] [TopologicalSpace G] [ContinuousMul G]
+    [TopologicalSpace X] [TopologicalSpace Y] [MulAction G X] [MulAction G Y]
+    (π : X → Y) : Prop :=
+  isTopologicalAction G X ∧ isTopologicalAction G Y ∧
+    Continuous π ∧ Function.Surjective π ∧ ∀ g : G, ∀ x : X, π (g • x) = g • π x
+
+/-- The topological conjugacy of Definition 5.1.1 for monoid actions. -/
+def topologicalActionConjugacy (G : Type u) (X : Type v) (Y : Type w)
+    [Monoid G] [TopologicalSpace G] [ContinuousMul G]
+    [TopologicalSpace X] [TopologicalSpace Y] [MulAction G X] [MulAction G Y] : Prop :=
+  ∃ e : X ≃ₜ Y, topologicalActionFactorMap (G := G) e.toFun
+
 /--
 Source: Definition 5.1.1, Chapter 5, Section 1.
 A factor map, or semi-conjugacy, between topological dynamical systems is a
@@ -109,7 +130,7 @@ type, with the full shift and finite periodic shifts as basic cases.
 theorem subshiftOfFiniteTypeExamples :
     ∀ k : ℕ, 2 ≤ k -> ∀ A : Fin k -> Fin k -> Prop,
       IsClosed (adjacencySubshift k A) ∧
-      (∀ x ∈ adjacencySubshift k A, symbolicShift x ∈ adjacencySubshift k A) ∧
+      symbolicShift '' adjacencySubshift k A = adjacencySubshift k A ∧
       adjacencySubshift k (fun _ _ => True) = Set.univ ∧
       adjacencySubshift k (fun i j => i = j) =
         {x : ℤ -> Fin k | ∀ n : ℤ, x n = x 0} ∧

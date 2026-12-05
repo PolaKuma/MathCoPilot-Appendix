@@ -1,4 +1,5 @@
 import Chapter08.Section06
+import TextbookFoundation.NilSystems
 
 noncomputable section
 
@@ -117,17 +118,17 @@ def MultiplePoincareRecurrenceStatement (M : MeasurableSystem.{u}) : Prop :=
         0 < M.μ (⋂ i : Fin (k + 1), (M.T^[n * i.val]) ⁻¹' A)
 
 def VdCStatement : Prop :=
-  ∀ H : Type u, ∀ _ : NormedAddCommGroup H,
-    ∀ _ : InnerProductSpace ℂ H, ∀ _ : CompleteSpace H, ∀ u : ℕ -> H,
+  ∀ 𝕜 : Type, ∀ _ : RCLike 𝕜, ∀ H : Type u, ∀ _ : NormedAddCommGroup H,
+    ∀ _ : InnerProductSpace 𝕜 H, ∀ _ : CompleteSpace H, ∀ u : ℕ -> H,
       Bornology.IsBounded (Set.range u) ->
       Tendsto (fun H0 : ℕ => if H0 = 0 then 0 else (H0 : ℝ)⁻¹ *
         (Finset.range H0).sum fun h => Filter.limsup (fun N : ℕ =>
           if N = 0 then 0 else
-            ((N : ℂ)⁻¹ * (Finset.range N).sum
-              (fun n => inner ℂ (u (n + h)) (u n))).re) atTop)
+            ‖(N : 𝕜)⁻¹ * (Finset.range N).sum
+              (fun n => inner 𝕜 (u (n + h)) (u n))‖) atTop)
         atTop (nhds 0) ->
       Tendsto (fun N : ℕ => if N = 0 then 0 else
-        ‖(N : ℂ)⁻¹ • (Finset.range N).sum u‖) atTop (nhds 0)
+        ‖(N : 𝕜)⁻¹ • (Finset.range N).sum u‖) atTop (nhds 0)
 
 def linearMultipleAverage (M : MeasurableSystem.{u}) (d N : ℕ)
     (f : Fin d -> M.X -> ℂ) (x : M.X) : ℂ :=
@@ -201,7 +202,7 @@ def IsRationalKroneckerProjection (M : MeasurableSystem.{u})
 def kroneckerSigmaAlgebra (M : MeasurableSystem.{u}) : Set (Set M.X) :=
   Chapter00.generatedSigmaAlgebra
     {A | ∃ f : M.X -> ℂ, ∃ lam : ℂ, ∃ B : Set ℂ,
-      Chapter02.Eigenfunction M lam f ∧ MeasurableSet B ∧ A = f ⁻¹' B}
+      Measurable f ∧ Chapter02.Eigenfunction M lam f ∧ MeasurableSet B ∧ A = f ⁻¹' B}
 
 def IsComplexConditionalExpectationVersion (M : MeasurableSystem.{u})
     (f : M.X -> ℂ) (F : Set (Set M.X)) (g : M.X -> ℂ) : Prop :=
@@ -222,10 +223,12 @@ def PolynomialCesaroCharacteristicStatement (M : MeasurableSystem.{u}) : Prop :=
             f (U.act (p.eval (n : ℤ)) x) - P f (U.act (p.eval (n : ℤ)) x)))
           atTop (nhds 0)
 
+/-- The Cesàro averages in Theorem 9.5.2 have a strictly positive limit. -/
 def RothAveragePositive (M : MeasurableSystem.{u}) : Prop :=
   Chapter01.IsMeasurePreservingSystem M →
     ∀ A : Set M.X, MeasurableSet A -> 0 < M.μ A ->
-      0 < Filter.liminf (fun N : ℕ => MultipleRecurrenceAverage M 2 A N) atTop
+      ∃ L : ℝ, 0 < L ∧
+        Tendsto (fun N : ℕ => MultipleRecurrenceAverage M 2 A N) atTop (nhds L)
 
 def ProductTelescopingIdentity : Prop :=
   ∀ k : ℕ, ∀ a b : Fin k -> ℂ,
@@ -269,15 +272,17 @@ structure KroneckerRotationFactorData (M : MeasurableSystem.{u})
   factorMap : M.X -> Z
   borel : BorelSpace Z
   compact : IsCompact (Set.univ : Set Z)
+  metrizable : TopologicalSpace.MetrizableSpace Z
   continuous_add : Continuous (fun p : Z × Z => p.1 + p.2)
   continuous_neg : Continuous (fun z : Z => -z)
   probability : IsProbabilityMeasure haar
   translation_invariant : ∀ z, MeasurePreserving (fun θ => z + θ) haar haar
   factor_preserving : MeasurePreserving factorMap M.μ haar
-  intertwines : ∀ x, factorMap (M.T x) = rotation + factorMap x
+  intertwines : ∀ᵐ x ∂M.μ, factorMap (M.T x) = rotation + factorMap x
   realizes_kronecker :
-    {A : Set M.X | ∃ B : Set Z, MeasurableSet B ∧ A = factorMap ⁻¹' B} =
-      kroneckerSigmaAlgebra M
+    ∀ A : Set M.X, MeasurableSet A →
+      (∃ A' ∈ kroneckerSigmaAlgebra M, M.μ (Chapter00.symmDiff A A') = 0) ↔
+        ∃ B : Set Z, MeasurableSet B ∧ M.μ (Chapter00.symmDiff A (factorMap ⁻¹' B)) = 0
 
 def IsKroneckerFactorConditionalExpectation
     (M : MeasurableSystem.{u}) {Z : Type u} [AddCommGroup Z]
@@ -288,11 +293,11 @@ def IsKroneckerFactorConditionalExpectation
   ∀ B : Set Z, MeasurableSet B ->
     ∫ x in D.factorMap ⁻¹' B, f x ∂M.μ = ∫ z in B, fZ z ∂D.haar
 
+/-- Characteristic-factor convergence for two sequences of iterates. Positive powers
+use the time-one map directly, while negative powers require an integer action. -/
 def KroneckerFactorControlsDoubleAverage
-    (M : MeasurableSystem.{u}) (a b : ℤ) : Prop :=
-  a ≠ 0 -> b ≠ 0 -> a ≠ b ->
-  Nonempty (IntegerActionData M) ->
-  ∀ U : IntegerActionData M, ∀ f g : M.X -> ℂ,
+    (M : MeasurableSystem.{u}) (a b : ℤ) (A B : ℕ → M.X → M.X) : Prop :=
+  ∀ f g : M.X -> ℂ,
     M.lpMember ⊤ f -> M.lpMember ⊤ g ->
     ∃ Z : Type u, ∃ _ : AddCommGroup Z, ∃ _ : TopologicalSpace Z,
     ∃ _ : MeasurableSpace Z, ∃ D : KroneckerRotationFactorData M Z,
@@ -301,17 +306,23 @@ def KroneckerFactorControlsDoubleAverage
       IsKroneckerFactorConditionalExpectation M D g gZ ∧
       Tendsto (fun N : ℕ => M.lpNorm 2 (fun x =>
         if N = 0 then 0 else (N : ℂ)⁻¹ * (Finset.range N).sum fun n =>
-          f (U.act (a * n) x) * g (U.act (b * n) x) -
-          fZ (D.factorMap (U.act (a * n) x)) *
-            gZ (D.factorMap (U.act (b * n) x)))) atTop (nhds 0) ∧
+          f (A n x) * g (B n x) -
+          fZ (D.factorMap (A n x)) *
+            gZ (D.factorMap (B n x)))) atTop (nhds 0) ∧
       let limit := fun x => ∫ θ,
         fZ (D.factorMap x + a • θ) * gZ (D.factorMap x + b • θ) ∂D.haar
       M.lpMember 2 limit ∧ Tendsto (fun N : ℕ => M.lpNorm 2 (fun x =>
         (if N = 0 then 0 else (N : ℂ)⁻¹ * (Finset.range N).sum fun n =>
-          f (U.act (a * n) x) * g (U.act (b * n) x)) - limit x)) atTop (nhds 0)
+          f (A n x) * g (B n x)) - limit x)) atTop (nhds 0)
+
+/-- The positive limiting recurrence average for compact group rotations in Theorem 9.5.7. -/
+def KroneckerRecurrenceAveragePositive (M : MeasurableSystem.{u}) : Prop :=
+  ∀ k : ℕ, ∀ A : Set M.X, MeasurableSet A -> 0 < M.μ A ->
+    ∃ L : ℝ, 0 < L ∧
+      Tendsto (fun N : ℕ => MultipleRecurrenceAverage M k A N) atTop (nhds L)
 
 def IsKroneckerSystem (M : MeasurableSystem.{u}) : Prop :=
-  Chapter02.IsErgodic M ∧ Chapter08.HasDiscreteSpectrumMeasureSystem M
+  Chapter04.IsMetrizableCompactAbelianRotationSystem M
 
 def SeparatingSieve (M : MeasurableSystem.{u}) (A : ℕ -> Set M.X) : Prop :=
   (∀ n, MeasurableSet (A n) ∧ 0 < M.μ (A n)) ∧
@@ -468,7 +479,7 @@ def CommutingMultiplePoincareRecurrenceStatement (M : MeasurableSystem.{u}) : Pr
         ∃ n : ℕ, 1 ≤ n ∧
           0 < M.μ (⋂ i : Fin l, ((T i)^[n]) ⁻¹' A)
 
-structure GammaSystem (Γ : Type u) [Group Γ] where
+structure GammaSystem (Γ : Type u) [Monoid Γ] where
   X : Type v
   measurableSpace : MeasurableSpace X
   μ : @Measure X measurableSpace
@@ -482,60 +493,68 @@ attribute [instance] GammaSystem.measurableSpace
 
 namespace GammaSystem
 
-def integral {Γ : Type u} [Group Γ]
+def integral {Γ : Type u} [Monoid Γ]
     (X : GammaSystem.{u, v} Γ) (f : X.X -> ℂ) : ℂ := ∫ x, f x ∂X.μ
 
-def lpMember {Γ : Type u} [Group Γ]
+def lpMember {Γ : Type u} [Monoid Γ]
     (X : GammaSystem.{u, v} Γ) (p : ENNReal) (f : X.X -> ℂ) : Prop :=
   MeasureTheory.MemLp f p X.μ
 
 end GammaSystem
 
-structure IdempotentClass (Γ : Type u) [Group Γ] where
+structure IdempotentClass (Γ : Type u) [Monoid Γ] where
   contains : GammaSystem.{u, v} Γ -> Prop
 
-def IsGammaFactorMap {Γ : Type u} [Group Γ] (X Y : GammaSystem.{u, v} Γ)
+def IsGammaFactorMap {Γ : Type u} [Monoid Γ] (X Y : GammaSystem.{u, v} Γ)
     (π : X.X -> Y.X) : Prop :=
   Function.Surjective π ∧
   Measurable π ∧ MeasurePreserving π X.μ Y.μ ∧
   ∀ γ x, π (X.action γ x) = Y.action γ (π x)
 
-def GammaSystemsIsomorphic {Γ : Type u} [Group Γ]
+def GammaSystemsIsomorphic {Γ : Type u} [Monoid Γ]
     (X Y : GammaSystem.{u, v} Γ) : Prop :=
   ∃ e : X.X ≃ Y.X, IsGammaFactorMap X Y e ∧ IsGammaFactorMap Y X e.symm
 
-def IsIdempotentClass {Γ : Type u} [Group Γ]
-    (C : IdempotentClass.{u, v} Γ) : Prop :=
-  (∀ X Y : GammaSystem.{u, v} Γ,
-    C.contains X -> GammaSystemsIsomorphic X Y -> C.contains Y) ∧
-  (∀ X : GammaSystem.{u, v} Γ, Nonempty X.X -> Subsingleton X.X -> C.contains X) ∧
-  ∀ X : ℕ -> GammaSystem.{u, v} Γ, (∀ n, C.contains (X n)) ->
-    ∃ J : GammaSystem.{u, v} Γ, C.contains J ∧
-      ∃ π : ∀ n, J.X -> (X n).X,
-        (∀ n, IsGammaFactorMap J (X n) (π n)) ∧
-        MeasurableSpace.generateFrom
-          {A : Set J.X | ∃ n, ∃ B : Set (X n).X,
-            MeasurableSet B ∧ A = (π n) ⁻¹' B} = J.measurableSpace
+/-- The phase space is a Lebesgue probability space in the textbook sense. -/
+def IsLebesgueGammaSystem {Γ : Type u} [Monoid Γ] (X : GammaSystem.{u, v} Γ) : Prop :=
+  Chapter04.IsLebesgueProbabilitySpace { X := X.X, measurableSpace := X.measurableSpace, μ := X.μ }
 
-def IsHereditaryIdempotentClass {Γ : Type u} [Group Γ]
+/-- Closed under isomorphism and every countable joining of members of the class. -/
+def IsIdempotentClass {Γ : Type u} [Monoid Γ]
+    (C : IdempotentClass.{u, v} Γ) : Prop :=
+  (∀ X, C.contains X -> IsLebesgueGammaSystem X) ∧
+  (∀ X Y : GammaSystem.{u, v} Γ,
+    C.contains X -> IsLebesgueGammaSystem Y -> GammaSystemsIsomorphic X Y -> C.contains Y) ∧
+  (∀ X : GammaSystem.{u, v} Γ, IsLebesgueGammaSystem X -> Nonempty X.X ->
+    Subsingleton X.X -> C.contains X) ∧
+  ∀ (X : ℕ -> GammaSystem.{u, v} Γ) (J : GammaSystem.{u, v} Γ),
+    (∀ n, C.contains (X n)) -> IsLebesgueGammaSystem J ->
+    ∀ π : ∀ n, J.X -> (X n).X,
+      (∀ n, IsGammaFactorMap J (X n) (π n)) ->
+      MeasurableSpace.generateFrom
+        {A : Set J.X | ∃ n, ∃ B : Set (X n).X,
+          MeasurableSet B ∧ A = (π n) ⁻¹' B} = J.measurableSpace -> C.contains J
+
+def IsHereditaryIdempotentClass {Γ : Type u} [Monoid Γ]
     (C : IdempotentClass.{u, v} Γ) : Prop :=
   IsIdempotentClass C ∧ ∀ X Y : GammaSystem.{u, v} Γ,
-    C.contains X -> ∀ π : X.X -> Y.X, IsGammaFactorMap X Y π -> C.contains Y
+    C.contains X -> IsLebesgueGammaSystem Y ->
+      ∀ π : X.X -> Y.X, IsGammaFactorMap X Y π -> C.contains Y
 
-def IsFolnerSequence {Γ : Type u} [Group Γ] (F : ℕ -> Finset Γ) : Prop :=
+def IsFolnerSequence {Γ : Type u} [Monoid Γ] (F : ℕ -> Finset Γ) : Prop :=
   (∀ n, (F n).Nonempty) ∧ ∀ g : Γ,
     Tendsto (fun n =>
       let gF := (F n).image (fun h => g * h)
       (((gF \ F n).card + (F n \ gF).card : ℕ) : ℝ) / (F n).card)
       atTop (nhds 0)
 
-def IsFiniteMeasurablePartition {Γ : Type u} [Group Γ]
+def IsFiniteMeasurablePartition {Γ : Type u} [Monoid Γ]
     (X : GammaSystem.{u, v} Γ) {k : ℕ} (P : Fin k -> Set X.X) : Prop :=
   (∀ i, MeasurableSet (P i)) ∧
   (∀ i j, i ≠ j -> Disjoint (P i) (P j)) ∧
   (⋃ i, P i) = Set.univ
 
-def gammaJoinedPartitionEntropy {Γ : Type u} [Group Γ]
+def gammaJoinedPartitionEntropy {Γ : Type u} [Monoid Γ]
     (X : GammaSystem.{u, v} Γ) {k : ℕ} (P : Fin k -> Set X.X)
     (E : Finset Γ) : ℝ :=
   -(Finset.univ.sum fun a : (g : ↥E) -> Fin k =>
@@ -543,26 +562,26 @@ def gammaJoinedPartitionEntropy {Γ : Type u} [Group Γ]
     let p := (X.μ atom).toReal
     if p = 0 then 0 else p * Real.log p)
 
-def HasZeroGammaEntropy {Γ : Type u} [Group Γ]
+def HasZeroGammaEntropy {Γ : Type u} [Monoid Γ]
     (X : GammaSystem.{u, v} Γ) : Prop :=
   ∀ F : ℕ -> Finset Γ, IsFolnerSequence F ->
   ∀ k : ℕ, ∀ P : Fin k -> Set X.X, IsFiniteMeasurablePartition X P ->
     Tendsto (fun n => gammaJoinedPartitionEntropy X P (F n) / (F n).card)
       atTop (nhds 0)
 
-structure GammaCharacter (Γ : Type u) [Group Γ] where
+structure GammaCharacter (Γ : Type u) [Monoid Γ] where
   toFun : Γ -> ℂ
   map_one : toFun 1 = 1
   map_mul : ∀ g h, toFun (g * h) = toFun g * toFun h
   unit_norm : ∀ g, ‖toFun g‖ = 1
 
-def IsGammaEigenfunction {Γ : Type u} [Group Γ]
+def IsGammaEigenfunction {Γ : Type u} [Monoid Γ]
     (X : GammaSystem.{u, v} Γ) (f : X.X -> ℂ) : Prop :=
   X.lpMember 2 f ∧ ¬ f =ᵐ[X.μ] 0 ∧
   ∃ χ : GammaCharacter Γ, ∀ γ,
     (fun x => f (X.action γ x)) =ᵐ[X.μ] fun x => χ.toFun γ * f x
 
-def HasGammaDiscreteSpectrum {Γ : Type u} [Group Γ]
+def HasGammaDiscreteSpectrum {Γ : Type u} [Monoid Γ]
     (X : GammaSystem.{u, v} Γ) : Prop :=
   ∀ f : X.X -> ℂ, X.lpMember 2 f -> ∀ ε : ℝ, 0 < ε ->
     ∃ r : ℕ, ∃ e : Fin r -> X.X -> ℂ, ∃ c : Fin r -> ℂ,
@@ -571,16 +590,16 @@ def HasGammaDiscreteSpectrum {Γ : Type u} [Group Γ]
         (fun x => f x - Finset.univ.sum (fun i => c i * e i x)) 2 X.μ).toReal < ε
 
 def IdempotentClassExamplesStatement : Prop :=
-  ∀ Γ : Type u, ∀ _ : Group Γ, Countable Γ ->
+  ∀ Γ : Type u, ∀ _ : Monoid Γ, Countable Γ ->
     (∃ Czero Cdiscrete : IdempotentClass.{u, v} Γ,
-      (∀ X, Czero.contains X ↔ HasZeroGammaEntropy X) ∧
-      (∀ X, Cdiscrete.contains X ↔ HasGammaDiscreteSpectrum X) ∧
+      (∀ X, Czero.contains X ↔ IsLebesgueGammaSystem X ∧ HasZeroGammaEntropy X) ∧
+      (∀ X, Cdiscrete.contains X ↔ IsLebesgueGammaSystem X ∧ HasGammaDiscreteSpectrum X) ∧
       IsHereditaryIdempotentClass Czero ∧
       IsHereditaryIdempotentClass Cdiscrete) ∧
     ∃ C : IdempotentClass.{u, v} Γ,
       IsIdempotentClass C ∧ ¬ IsHereditaryIdempotentClass C
 
-def IsMaximalCfactor {Γ : Type u} [Group Γ]
+def IsMaximalCfactor {Γ : Type u} [Monoid Γ]
     (C : IdempotentClass.{u, v} Γ) (X Y : GammaSystem.{u, v} Γ)
     (π : X.X -> Y.X) : Prop :=
   C.contains Y ∧ IsGammaFactorMap X Y π ∧
@@ -588,18 +607,21 @@ def IsMaximalCfactor {Γ : Type u} [Group Γ]
     ∀ ρ : X.X -> Z.X, IsGammaFactorMap X Z ρ ->
       ∃ σ : Y.X -> Z.X, IsGammaFactorMap Y Z σ ∧ ρ = σ ∘ π
 
-def IsCountablyGeneratedGammaSystem {Γ : Type u} [Group Γ]
+def IsCountablyGeneratedGammaSystem {Γ : Type u} [Monoid Γ]
     (X : GammaSystem.{u, v} Γ) : Prop :=
   ∃ C : Set (Set X.X), C.Countable ∧
     MeasurableSpace.generateFrom C = X.measurableSpace
 
-def MaximalCfactorStatement {Γ : Type u} [Group Γ]
+def MaximalCfactorStatement {Γ : Type u} [Monoid Γ]
     (C : IdempotentClass.{u, v} Γ) (X : GammaSystem.{u, v} Γ) : Prop :=
-  IsIdempotentClass C -> IsCountablyGeneratedGammaSystem X ->
-    ∃ Y : GammaSystem.{u, v} Γ,
-    ∃ π : X.X -> Y.X, IsMaximalCfactor C X Y π
+  IsIdempotentClass C -> IsLebesgueGammaSystem X ->
+    ∃ Y : GammaSystem.{u, v} Γ, ∃ π : X.X -> Y.X,
+      IsMaximalCfactor C X Y π ∧
+      ∀ (Z : GammaSystem.{u, v} Γ) (ρ : X.X -> Z.X), IsMaximalCfactor C X Z ρ ->
+        ∃ e : Y.X ≃ Z.X, IsGammaFactorMap Y Z e ∧ IsGammaFactorMap Z Y e.symm ∧
+          ρ = e ∘ π
 
-def IsGammaJoining {Γ : Type u} [Group Γ]
+def IsGammaJoining {Γ : Type u} [Monoid Γ]
     (X Y J : GammaSystem.{u, v} Γ) : Prop :=
   ∃ πX : J.X -> X.X, ∃ πY : J.X -> Y.X,
     IsGammaFactorMap J X πX ∧ IsGammaFactorMap J Y πY ∧
@@ -608,13 +630,12 @@ def IsGammaJoining {Γ : Type u} [Group Γ]
        {A : Set J.X | ∃ B : Set Y.X, MeasurableSet B ∧ A = πY ⁻¹' B}) =
       J.measurableSpace
 
-def JoinIdempotentClasses {Γ : Type u} [Group Γ]
+def JoinIdempotentClasses {Γ : Type u} [Monoid Γ]
     (C D : IdempotentClass.{u, v} Γ) : IdempotentClass.{u, v} Γ :=
-  { contains := fun X => ∃ Y Z J : GammaSystem.{u, v} Γ,
-      C.contains Y ∧ D.contains Z ∧ IsGammaJoining Y Z J ∧
-        GammaSystemsIsomorphic X J }
+  { contains := fun X => IsLebesgueGammaSystem X ∧ ∃ Y Z : GammaSystem.{u, v} Γ,
+      C.contains Y ∧ D.contains Z ∧ IsGammaJoining Y Z X }
 
-def IsGammaConditionalExpectationVersion {Γ : Type u} [Group Γ]
+def IsGammaConditionalExpectationVersion {Γ : Type u} [Monoid Γ]
     (E W : GammaSystem.{u, v} Γ) (σ : E.X -> W.X)
     (f : E.X -> ℂ) (h : W.X -> ℂ) : Prop :=
   IsGammaFactorMap E W σ ∧ MeasureTheory.Integrable f E.μ ∧
@@ -622,7 +643,7 @@ def IsGammaConditionalExpectationVersion {Γ : Type u} [Group Γ]
   ∀ A : Set W.X, MeasurableSet A ->
     ∫ x in σ ⁻¹' A, f x ∂E.μ = ∫ w in A, h w ∂W.μ
 
-def AreGammaFactorsRelativelyIndependent {Γ : Type u} [Group Γ]
+def AreGammaFactorsRelativelyIndependent {Γ : Type u} [Monoid Γ]
     (E X Z W : GammaSystem.{u, v} Γ)
     (π : E.X -> X.X) (ρ : E.X -> Z.X)
     (σ : X.X -> W.X) (τ : Z.X -> W.X) : Prop :=
@@ -636,7 +657,7 @@ def AreGammaFactorsRelativelyIndependent {Γ : Type u} [Group Γ]
       E.integral (fun e => f (π e) * g (ρ e)) =
         W.integral (fun w => Pf w * Pg w)
 
-def IsSatedForClass {Γ : Type u} [Group Γ] (C : IdempotentClass.{u, v} Γ)
+def IsSatedForClass {Γ : Type u} [Monoid Γ] (C : IdempotentClass.{u, v} Γ)
     (X : GammaSystem.{u, v} Γ) : Prop :=
   IsIdempotentClass C ∧
   ∃ XC : GammaSystem.{u, v} Γ, ∃ ξX : X.X -> XC.X,
@@ -650,10 +671,10 @@ def IsSatedForClass {Γ : Type u} [Group Γ] (C : IdempotentClass.{u, v} Γ)
           AreGammaFactorsRelativelyIndependent E X EC XC π ξE ξX Cπ
 
 def AustinSatedExtensionStatement : Prop :=
-  ∀ Γ : Type u, ∀ _ : Group Γ,
+  ∀ Γ : Type u, ∀ _ : Monoid Γ, Countable Γ ->
   ∀ I : Type v, Countable I -> ∀ C : I -> IdempotentClass.{u, w} Γ,
     (∀ i, IsIdempotentClass (C i)) -> ∀ X0 : GammaSystem.{u, w} Γ,
-      IsCountablyGeneratedGammaSystem X0 ->
+      IsLebesgueGammaSystem X0 ->
       ∃ X : GammaSystem.{u, w} Γ, (∀ i, IsSatedForClass (C i) X) ∧
         ∃ π0 : X.X -> X0.X, IsGammaFactorMap X X0 π0 ∧
         ∃ XC : I -> GammaSystem.{u, w} Γ,
@@ -790,39 +811,6 @@ def FiniteRankFreeAbelianFurstenbergZimmerStatement : Prop :=
       (l = 1 -> ∃ η0 : Ordinal.{0}, η = η0 + 1 ∧
         ∀ ξ, ξ < η0 -> IsGammaCompactExtension
           (tower (ξ + 1)) (tower ξ) (factorMap ξ (ξ + 1)))
-
-def NilpotentGroupOfStep (G : Type u) [Group G] (d : ℕ) : Prop :=
-  1 ≤ d ∧ ∃ lowerCentral : ℕ -> Subgroup G,
-    lowerCentral 1 = ⊤ ∧ lowerCentral (d + 1) = ⊥ ∧
-    ∀ n, 1 ≤ n -> lowerCentral (n + 1) =
-      Subgroup.closure {c : G | ∃ a : G, a ∈ lowerCentral n ∧
-        ∃ b : G, c = a * b * a⁻¹ * b⁻¹}
-
-/-- A concrete topological characterization of a finite-dimensional Lie
-group: a second-countable Hausdorff topological group which is locally
-Euclidean.  For topological groups this is equivalent to carrying a Lie-group
-structure, and avoids hiding the geometric hypothesis behind a bare label. -/
-def IsFiniteDimensionalLieGroup (G : Type u) [Group G] [TopologicalSpace G] : Prop :=
-  T2Space G ∧ SecondCountableTopology G ∧
-  Continuous (fun p : G × G => p.1 * p.2) ∧
-  Continuous (fun g : G => g⁻¹) ∧
-  ∃ n : ℕ, ∀ g : G, ∃ U : Set G,
-    ∃ V : Set (EuclideanSpace ℝ (Fin n)),
-      IsOpen U ∧ IsOpen V ∧ g ∈ U ∧ Nonempty (U ≃ₜ V)
-
-/-- A discrete cocompact subgroup represented together with its left-coset
-space.  The fiber equation says exactly that `Q` is `G / lattice`. -/
-def IsLatticeQuotient (G Q : Type u) [Group G]
-    [TopologicalSpace G] [TopologicalSpace Q]
-    (lattice : Set G) (quotientMap : G -> Q) : Prop :=
-  (1 : G) ∈ lattice ∧
-  (∀ a ∈ lattice, ∀ b ∈ lattice, a * b ∈ lattice) ∧
-  (∀ a ∈ lattice, a⁻¹ ∈ lattice) ∧
-  (∃ U : Set G, IsOpen U ∧ (1 : G) ∈ U ∧ U ∩ lattice = {1}) ∧
-  IsCompact (Set.univ : Set Q) ∧ Continuous quotientMap ∧
-  Function.Surjective quotientMap ∧
-  (∀ V : Set Q, IsOpen V ↔ IsOpen (quotientMap ⁻¹' V)) ∧
-  ∀ g h, quotientMap g = quotientMap h ↔ ∃ γ ∈ lattice, h = g * γ
 
 def IsNilSystem (M : MeasurableSystem.{u}) (d : ℕ) : Prop :=
   Chapter01.IsMeasurePreservingSystem M ∧
@@ -976,11 +964,11 @@ def HostKraCubeReconstruction (M : MeasurableSystem.{u}) (d : ℕ) : Prop :=
 
 def HostKraStructureEquivalence (M : MeasurableSystem.{u}) (d : ℕ) : Prop :=
   Chapter02.IsErgodic M -> 1 ≤ d ->
-  IsSystemOfOrder M (d - 1) ↔
-    (IsInverseLimitOfNilSystems M (d - 1) ∧
-      (∀ f : M.X -> ℂ, M.lpMember ⊤ f ->
+    (IsSystemOfOrder M (d - 1) ↔ IsInverseLimitOfNilSystems M (d - 1)) ∧
+    (IsSystemOfOrder M (d - 1) ↔
+      ∀ f : M.X -> ℂ, M.lpMember ⊤ f ->
         HostKraSeminorm M d f = 0 -> M.lpNorm 2 f = 0) ∧
-      HostKraCubeReconstruction M d)
+    (IsSystemOfOrder M (d - 1) ↔ HostKraCubeReconstruction M d)
 
 structure TopologicalIntegerActionData (S : TopologicalSystem.{u}) where
   act : ℤ -> S.X ≃ₜ S.X
@@ -1092,17 +1080,7 @@ def MeasurableCubeErgodicityStatement (M : MeasurableSystem.{u}) (d : ℕ) : Pro
     Nonempty (CubeInvariantFactorData M d U μcube)
 
 def IsTopologicalNilSystem (S : TopologicalSystem.{u}) (d : ℕ) : Prop :=
-  Chapter05.IsMinimalSystem S ∧
-  ∃ G : Type u, ∃ _ : Group G, ∃ _ : TopologicalSpace G,
-    IsFiniteDimensionalLieGroup G ∧ NilpotentGroupOfStep G d ∧
-    ∃ lattice : Set G, ∃ Q : Type u, ∃ _ : TopologicalSpace Q,
-    ∃ quotientMap : G -> Q, IsLatticeQuotient G Q lattice quotientMap ∧
-    ∃ action : G -> Q -> Q, ∃ τ : G, ∃ e : S.X ≃ₜ Q,
-      (∀ g h x, action (g * h) x = action g (action h x)) ∧
-      (∀ x, action 1 x = x) ∧
-      (∀ g h, action g (quotientMap h) = quotientMap (g * h)) ∧
-      (∀ g, Continuous (action g)) ∧
-      ∀ x, e (S.T x) = action τ (e x)
+  Chapter05.IsMinimalSystem S ∧ IsNilTranslationSystem S d
 
 def IsTopologicalProNilSystem (S : TopologicalSystem.{u}) (d : ℕ) : Prop :=
   ∃ Xn : ℕ -> TopologicalSystem.{u},
@@ -1122,12 +1100,13 @@ def TopologicalProNilCharacterization (S : TopologicalSystem.{u}) (d : ℕ) : Pr
   Chapter05.IsMinimalSystem S -> 2 ≤ d ->
   ∃ U : TopologicalIntegerActionData S,
     (IsTopologicalProNilSystem S (d - 1) ↔
-      ((∀ x y : CubeVertex d -> S.X,
+      ∀ x y : CubeVertex d -> S.X,
         x ∈ topologicalCubeSet S d U -> y ∈ topologicalCubeSet S d U ->
         (∃ e0, ∀ e, e ≠ e0 -> x e = y e) -> x = y) ∧
-       ∀ x y : S.X,
+    (IsTopologicalProNilSystem S (d - 1) ↔
+      ∀ x y : S.X,
         (Function.update (fun _ : CubeVertex d => y) (fun _ => false) x)
-          ∈ topologicalCubeSet S d U -> x = y))
+          ∈ topologicalCubeSet S d U -> x = y)
 
 def RegionallyProximalOfOrder (S : TopologicalSystem.{u}) [PseudoMetricSpace S.X]
     (d : ℕ) (x y : S.X) : Prop :=

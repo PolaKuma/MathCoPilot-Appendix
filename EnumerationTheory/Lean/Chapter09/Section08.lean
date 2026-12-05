@@ -24,7 +24,7 @@ theorem taoCommutingTransformationsAverageConvergence
 
 /-- Source: Definition 9.8.3, Chapter 9, Section 8. -/
 def idempotentAndHereditaryClasses
-    (Γ : Type u) [Group Γ] (C : IdempotentClass.{u, v} Γ) : Prop :=
+    (Γ : Type u) [Monoid Γ] (C : IdempotentClass.{u, v} Γ) : Prop :=
   IsIdempotentClass C ∧ IsHereditaryIdempotentClass C
 
 /-- Source: Remark 9.8.4, Chapter 9, Section 8. -/
@@ -34,26 +34,27 @@ theorem examplesAndNonexamplesOfHereditaryIdempotentClasses
 
 /-- Source: Lemma 9.8.5, Chapter 9, Section 8. -/
 theorem maximalIdempotentClassFactorExists
-    (Γ : Type u) [Group Γ]
+    (Γ : Type u) [Monoid Γ]
     (C : IdempotentClass.{u, v} Γ) (X : GammaSystem.{u, v} Γ) :
     MaximalCfactorStatement C X := by
   sorry
 
 /-- Source: Definition 9.8.6, Chapter 9, Section 8. -/
 def maximalCfactor
-    (Γ : Type u) [Group Γ]
-    (C : IdempotentClass.{u, v} Γ) (X : GammaSystem.{u, v} Γ) : Prop :=
-  MaximalCfactorStatement C X
+    (Γ : Type u) [Monoid Γ]
+    (C : IdempotentClass.{u, v} Γ) (X Y : GammaSystem.{u, v} Γ)
+    (π : X.X → Y.X) : Prop :=
+  IsMaximalCfactor C X Y π
 
 /-- Source: Definition 9.8.7, Chapter 9, Section 8. -/
 def joinOfIdempotentClasses
-    (Γ : Type u) [Group Γ]
+    (Γ : Type u) [Monoid Γ]
     (C D : IdempotentClass.{u, v} Γ) : IdempotentClass.{u, v} Γ :=
   JoinIdempotentClasses C D
 
 /-- Source: Definition 9.8.8, Chapter 9, Section 8. -/
 def satedSystemForIdempotentClass
-    (Γ : Type u) [Group Γ]
+    (Γ : Type u) [Monoid Γ]
     (C : IdempotentClass.{u, v} Γ) (X : GammaSystem.{u, v} Γ) : Prop :=
   IsSatedForClass C X
 

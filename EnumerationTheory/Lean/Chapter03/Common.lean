@@ -121,12 +121,7 @@ def littlewoodExceptionalSet : Set (ℝ × ℝ) :=
         nearestIntegerDistance ((n : ℝ) * z.2)}
 
 def HasHausdorffDimensionZero (E : Set (ℝ × ℝ)) : Prop :=
-  ∀ s : ℝ, 0 < s -> ∀ δ : ℝ, 0 < δ -> ∀ ε : ℝ, 0 < ε ->
-    ∃ U : ℕ -> Set (ℝ × ℝ),
-      E ⊆ ⋃ n, U n ∧
-      (∀ n, Metric.diam (U n) < δ) ∧
-      Summable (fun n => (Metric.diam (U n)) ^ s) ∧
-      (∑' n, (Metric.diam (U n)) ^ s) < ε
+  dimH E = 0
 
 /-- The Gauss-map formula on ambient real numbers. -/
 def gaussMapReal (x : ℝ) : ℝ :=
@@ -187,10 +182,15 @@ def shiftPartials (a : PartialQuotients) : PartialQuotients where
   a₀ := a.tail 0
   tail := fun n => a.tail (n + 1)
 
+/-- The left shift on the coding by positive digits, with integer part zero. -/
+def gaussShiftPartials (a : PartialQuotients) : PartialQuotients where
+  a₀ := 0
+  tail := fun n => a.tail (n + 1)
+
 def ShiftSemiconjugatesContinuedFractionMap : Prop :=
   ∀ x : ℝ, ∀ a : PartialQuotients,
     x ∈ Set.Ioo 0 1 -> HasContinuedFractionExpansion x a ->
-      HasContinuedFractionExpansion (gaussMapReal x) (shiftPartials a)
+      HasContinuedFractionExpansion (gaussMapReal x) (gaussShiftPartials a)
 
 def gaussDigit (x : ℝ) (n : ℕ) : ℕ :=
   Int.toNat (Int.floor (((gaussMapReal^[n]) x)⁻¹))
@@ -200,11 +200,11 @@ def gaussPartialQuotients (x : ℝ) : PartialQuotients where
   tail := gaussDigit x
 
 def completeQuotient (u : ℝ) (n : ℕ) : ℝ :=
-  if n = 0 then u else ((gaussMapReal^[n - 1]) u)⁻¹
+  ((fun x : ℝ => (Int.fract x)⁻¹)^[n]) u
 
 def CompleteQuotientRelations : Prop :=
   ∀ u : ℝ, ∀ a : PartialQuotients,
-    HasContinuedFractionExpansion u a -> ∀ n : ℕ, 1 ≤ n ->
+    HasContinuedFractionExpansion u a -> ∀ n : ℕ,
       completeQuotient u n =
         (partialQuotient a n : ℝ) + (completeQuotient u (n + 1))⁻¹
 

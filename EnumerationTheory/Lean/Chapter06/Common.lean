@@ -55,7 +55,7 @@ instance measureOnSMul (X : Type u) [TopologicalSpace X] : SMul ℝ (MeasureOn X
 
 def weakStarTopology (X : Type u) [TopologicalSpace X] : TopologicalSpace (MeasureOn X) :=
   TopologicalSpace.induced
-    (fun μ : MeasureOn X => fun f : C(X, ℂ) => μ.integral f)
+    (fun μ : MeasureOn X => fun f : BoundedContinuousFunction X ℂ => μ.integral f)
     inferInstance
 
 instance measureOnTopologicalSpace (X : Type u) [TopologicalSpace X] :
@@ -77,7 +77,7 @@ def outerRegularValue {X : Type u} [TopologicalSpace X] (μ : MeasureOn X) (B : 
 
 def MeasuresAgreeOnContinuousFunctions {X : Type u} [TopologicalSpace X]
     (μ ν : MeasureOn X) : Prop :=
-  ∀ f : X -> ℂ, Continuous f -> μ.integral f = ν.integral f
+  ∀ f : BoundedContinuousFunction X ℂ, μ.integral f = ν.integral f
 
 structure ContinuousLinearFunctionalData (X : Type u) [TopologicalSpace X] where
   eval : C(X, ℂ) -> ℂ
@@ -131,7 +131,7 @@ def IsWeakStarTopologyForMeasures {X : Type u} [TopologicalSpace X]
 
 def weakStarConverges {X : Type u} [TopologicalSpace X]
     (μn : ℕ -> MeasureOn X) (μ : MeasureOn X) : Prop :=
-  ∀ f : X -> ℂ, Continuous f -> Tendsto (fun n : ℕ => (μn n).integral f) atTop (nhds (μ.integral f))
+  ∀ f : BoundedContinuousFunction X ℂ, Tendsto (fun n : ℕ => (μn n).integral f) atTop (nhds (μ.integral f))
 
 def weakStarNeighborhood {X : Type u} [TopologicalSpace X]
     (μ : MeasureOn X) (f : Finset (X -> ℂ)) (ε : ℝ) : Set (MeasureOn X) :=
@@ -163,11 +163,13 @@ def IsTopologicalEmbedding {X : Type u} {Y : Type v} [TopologicalSpace X] [Topol
 
 def PortmanteauEquivalent {X : Type u} [TopologicalSpace X]
     (μn : ℕ -> MeasureOn X) (μ : MeasureOn X) : Prop :=
-  weakStarConverges μn μ ↔
-    ((∀ E : Set X, IsClosed E -> Filter.limsup (fun n : ℕ => μn n |>.measure E) atTop ≤ μ.measure E) ∧
-      (∀ U : Set X, IsOpen U -> μ.measure U ≤ Filter.liminf (fun n : ℕ => μn n |>.measure U) atTop) ∧
-        ∀ A : Set X, @MeasurableSet X (borel X) A → μ.measure (frontier A) = 0 ->
-          Tendsto (fun n : ℕ => μn n |>.measure A) atTop (nhds (μ.measure A)))
+  (weakStarConverges μn μ ↔
+    ∀ E : Set X, IsClosed E -> Filter.limsup (fun n : ℕ => (μn n).measure E) atTop ≤ μ.measure E) ∧
+  (weakStarConverges μn μ ↔
+    ∀ U : Set X, IsOpen U -> μ.measure U ≤ Filter.liminf (fun n : ℕ => (μn n).measure U) atTop) ∧
+  (weakStarConverges μn μ ↔
+    ∀ A : Set X, @MeasurableSet X (borel X) A → μ.measure (frontier A) = 0 ->
+      Tendsto (fun n : ℕ => (μn n).measure A) atTop (nhds (μ.measure A)))
 
 def pushForwardMeasure {X : Type u} {Y : Type v} [TopologicalSpace X] [TopologicalSpace Y]
     (φ : X -> Y) (μ : MeasureOn X) : MeasureOn Y :=

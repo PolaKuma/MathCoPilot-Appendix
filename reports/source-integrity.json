@@ -1,33 +1,47 @@
 {
   "schema_version": 1,
-  "generated_on": "2026-07-27",
+  "generated_on": "2026-12-06",
   "algorithm": "SHA-256 over each file; aggregate over sorted '<hash>  <path>\\n' records",
-  "aggregate_sha256": "0cc53625771977948cd03718846920f02360a9d9f674cf593191475e4149e091",
+  "aggregate_sha256": "9c774935a5761e7ba49190332958d86ada41e8cf0b0726cbe6153434e16c26a4",
   "totals": {
-    "files": 511,
-    "physical_lines": 162882,
-    "nonblank_lines": 152235,
-    "bytes": 6826418
+    "files": 518,
+    "physical_lines": 163337,
+    "nonblank_lines": 152626,
+    "bytes": 6849668
   },
   "scopes": {
     "DG": {
-      "files": 21,
-      "physical_lines": 7873,
-      "nonblank_lines": 7451
+      "files": 24,
+      "physical_lines": 8026,
+      "nonblank_lines": 7581
     },
     "EnumerationTheory": {
-      "files": 490,
-      "physical_lines": 155009,
-      "nonblank_lines": 144784
+      "files": 494,
+      "physical_lines": 155311,
+      "nonblank_lines": 145045
     }
   },
   "files": [
     {
       "path": "DG/AuditExp1Exp2.lean",
-      "sha256": "bb82d262ced35a9c7ac12ae38a30827ee79178b7690eb9b90cd316a78f733f69",
-      "bytes": 271,
-      "physical_lines": 8,
-      "nonblank_lines": 7
+      "sha256": "7da0f93c901e2b284e024905d997aa1fae4a556d8d594ec395ac1ed31cec1acc",
+      "bytes": 594,
+      "physical_lines": 16,
+      "nonblank_lines": 14
+    },
+    {
+      "path": "DG/DGFoundation/IntervalSobolev.lean",
+      "sha256": "e0afdeded07a0974560050ed490735ad6a2c898bf5e4f3c6d734a422b5110250",
+      "bytes": 17174,
+      "physical_lines": 443,
+      "nonblank_lines": 408
+    },
+    {
+      "path": "DG/DGFoundation/Polynomial.lean",
+      "sha256": "171378977710005bd90e3252e1878f703d4dd254142083f82687c2615e32cbdf",
+      "bytes": 1875,
+      "physical_lines": 45,
+      "nonblank_lines": 36
     },
     {
       "path": "DG/Exp1.lean",
@@ -73,17 +87,17 @@
     },
     {
       "path": "DG/Exp1Projection.lean",
-      "sha256": "dd9e2e1d22bdf878be6c53fe686a289ac7a7d17a8e14b81c5f3b2fccbd8fcd72",
-      "bytes": 62153,
+      "sha256": "ce12a170a1a83965601f04d4bebc1833956abc930c68f5b43831d1f89492827e",
+      "bytes": 62165,
       "physical_lines": 1258,
       "nonblank_lines": 1215
     },
     {
       "path": "DG/Exp1SobolevSpace.lean",
-      "sha256": "f54362a8d172ccff1368b52ea171b84decf2bdc114928b4d9d6bf37764ef17d1",
-      "bytes": 26071,
-      "physical_lines": 609,
-      "nonblank_lines": 569
+      "sha256": "c24245e00dc46b376a5094763f0e1ad42b78f69b6c331797c8c81c65b4c36f5c",
+      "bytes": 23666,
+      "physical_lines": 545,
+      "nonblank_lines": 510
     },
     {
       "path": "DG/Exp2.lean",
@@ -122,10 +136,10 @@
     },
     {
       "path": "DG/Exp2Core.lean",
-      "sha256": "e0470ac6b13cb6133e1fee283977d2e427f5c4ac0aee3686e4d922767e67e6f6",
-      "bytes": 37340,
-      "physical_lines": 871,
-      "nonblank_lines": 819
+      "sha256": "91dc9309abc6243ad1ea23325e570ea39db04a798ac3a8aed369b342a29d5e90",
+      "bytes": 24537,
+      "physical_lines": 541,
+      "nonblank_lines": 510
     },
     {
       "path": "DG/Exp2ErrorBound.lean",
@@ -149,11 +163,18 @@
       "nonblank_lines": 116
     },
     {
+      "path": "DG/Exp2SourceStatements.lean",
+      "sha256": "f68003f27f141e7c9d4f2d875124f5351a4a656fee4969c73241097593d98343",
+      "bytes": 5446,
+      "physical_lines": 107,
+      "nonblank_lines": 97
+    },
+    {
       "path": "DG/Exp2StandardSobolev.lean",
-      "sha256": "a41c979ac72c54bd5941a9ea8441e850edfe0507f79320cb6bb6e55721d43150",
-      "bytes": 24156,
-      "physical_lines": 532,
-      "nonblank_lines": 493
+      "sha256": "b8ac3e3bca9f8e083a1cf35a1d51b0fa19fcb3e87bf4b74573488f265bf9564e",
+      "bytes": 21606,
+      "physical_lines": 476,
+      "nonblank_lines": 443
     },
     {
       "path": "DG/Exp2Trace.lean",
@@ -360,10 +381,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter00/Section01.lean",
-      "sha256": "ad8d284ef58ccb72403c21daca8c74e67f835a9cda158c18923e810a37ea3d5f",
-      "bytes": 91938,
-      "physical_lines": 2194,
-      "nonblank_lines": 2102
+      "sha256": "c1a6449675c40f450e1020093998c39215ce6c518c3db714fe591c90ba46e40b",
+      "bytes": 92260,
+      "physical_lines": 2196,
+      "nonblank_lines": 2104
     },
     {
       "path": "EnumerationTheory/Lean/Chapter00/Section02.lean",
@@ -444,10 +465,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter01/Common.lean",
-      "sha256": "684297ad2b20f1c168f459808a43df9a8042fea197018dca1062ab6802a42d74",
-      "bytes": 27290,
-      "physical_lines": 617,
-      "nonblank_lines": 508
+      "sha256": "1ac61abff26bf30fb91527d56e70a6f88df36264f658c32b9a4cb82c3a7f2a99",
+      "bytes": 23138,
+      "physical_lines": 511,
+      "nonblank_lines": 427
     },
     {
       "path": "EnumerationTheory/Lean/Chapter01/Core.lean",
@@ -500,10 +521,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter02/Common.lean",
-      "sha256": "8c35bc960c59f8fb9b781c6433ad3f32ae77e39fa542a039e8ea4546f574853d",
-      "bytes": 62212,
-      "physical_lines": 1392,
-      "nonblank_lines": 1176
+      "sha256": "22558499cdc233d27d1233a8bbe9e5f68de0b5887f20f9562bbd18663c6aadbd",
+      "bytes": 62303,
+      "physical_lines": 1393,
+      "nonblank_lines": 1177
     },
     {
       "path": "EnumerationTheory/Lean/Chapter02/Core.lean",
@@ -1928,10 +1949,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter02/Section01.lean",
-      "sha256": "2d004a02f098117cfac6a3b75c4113e2311cfe771002f81ac7b87d9704438cd7",
-      "bytes": 44312,
-      "physical_lines": 1037,
-      "nonblank_lines": 1003
+      "sha256": "eaa5b6482f2246978a32c8362b9a699056644345379773e220624cc36cf127fb",
+      "bytes": 44306,
+      "physical_lines": 1036,
+      "nonblank_lines": 1002
     },
     {
       "path": "EnumerationTheory/Lean/Chapter02/Section02.lean",
@@ -2355,10 +2376,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter03/Common.lean",
-      "sha256": "5d0b61252e8914ad6a292947b6453dadcd02d4889a467978cd45f965f749e698",
-      "bytes": 9917,
+      "sha256": "7a328e28e5eaadb6991ca4a3267ea925dd1fbcc652c87972154466242e0247cc",
+      "bytes": 9836,
       "physical_lines": 259,
-      "nonblank_lines": 199
+      "nonblank_lines": 198
     },
     {
       "path": "EnumerationTheory/Lean/Chapter03/ContinuedFractions/All.lean",
@@ -2432,17 +2453,17 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter03/Section01.lean",
-      "sha256": "cbe2e4fab137d9e9a95a81560b37736922d51f25cffe4672ee516adc1dbe3f38",
-      "bytes": 119825,
-      "physical_lines": 2718,
-      "nonblank_lines": 2605
+      "sha256": "8e394695381807f3a8ec2969c55287324648ae10f9e9f53559652871cd34807e",
+      "bytes": 121148,
+      "physical_lines": 2745,
+      "nonblank_lines": 2629
     },
     {
       "path": "EnumerationTheory/Lean/Chapter03/Section02.lean",
-      "sha256": "ddbdb84fba74cfff274d9f506bdf43ef35835a53c2603f02f06c3de3342eedde",
-      "bytes": 4330,
-      "physical_lines": 120,
-      "nonblank_lines": 107
+      "sha256": "a84794f52c1d861c26e95efec019dc69f2317f84e607172006873995aad9d046",
+      "bytes": 4678,
+      "physical_lines": 126,
+      "nonblank_lines": 112
     },
     {
       "path": "EnumerationTheory/Lean/Chapter03/Section03.lean",
@@ -2467,10 +2488,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter04/Common.lean",
-      "sha256": "7d5bece87d06882018bf67f0a632f5bd235808d102ba94b0832f3f7d88d5e6de",
-      "bytes": 31538,
-      "physical_lines": 672,
-      "nonblank_lines": 570
+      "sha256": "42f35fb15931c429ac593cc4fd0cd83e2b347e362ff61740b252bd7ae0aa7923",
+      "bytes": 34915,
+      "physical_lines": 730,
+      "nonblank_lines": 623
     },
     {
       "path": "EnumerationTheory/Lean/Chapter04/Core.lean",
@@ -2684,10 +2705,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter04/MeasureAlgebra/MeasureAlgebraPullback.lean",
-      "sha256": "524a9e831e75c5759aa6737199e78e1cfac98a6b463370a11cc7b3ca8905980e",
-      "bytes": 9667,
-      "physical_lines": 225,
-      "nonblank_lines": 218
+      "sha256": "cb37c2393970f4426a6e5d64292790eb40960d1116caa1a4fb4d84d56fc846df",
+      "bytes": 10364,
+      "physical_lines": 242,
+      "nonblank_lines": 234
     },
     {
       "path": "EnumerationTheory/Lean/Chapter04/MeasureAlgebra/MeasureAlgebraRepresentation.lean",
@@ -2733,10 +2754,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter04/Section02.lean",
-      "sha256": "8f5e812c30bff463d2d48bf1b2806e9656869740ebad54b564f55553c9e2b161",
-      "bytes": 10434,
-      "physical_lines": 243,
-      "nonblank_lines": 226
+      "sha256": "1e9db3879efdc4b5ce60ed725e7cd4ee3f07b91ac866fcbfcab71cf1797048d3",
+      "bytes": 10292,
+      "physical_lines": 241,
+      "nonblank_lines": 224
     },
     {
       "path": "EnumerationTheory/Lean/Chapter04/Section03.lean",
@@ -2754,10 +2775,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter04/Section05.lean",
-      "sha256": "c7412e77412fbaed0af3b444f6d4c9ee7db6d03c5ccfa7a5c398c34ffdbe1740",
-      "bytes": 3939,
-      "physical_lines": 112,
-      "nonblank_lines": 99
+      "sha256": "9481be472b0d698c43ecec0f60059e5f5880a69913509da62acd9a53eba4dbd3",
+      "bytes": 4231,
+      "physical_lines": 109,
+      "nonblank_lines": 95
     },
     {
       "path": "EnumerationTheory/Lean/Chapter04/Section06.lean",
@@ -2866,10 +2887,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter05/CommonFoundation.lean",
-      "sha256": "268ec3613110936dbafb898154b002d5a6ffc4fab4c83b075a00f8447e736316",
-      "bytes": 5807,
-      "physical_lines": 158,
-      "nonblank_lines": 114
+      "sha256": "3dfe3ab1ecfdd6249cfc16b8e50d9970f899afa9bc0f8e7fe9366740b5ffcb87",
+      "bytes": 71,
+      "physical_lines": 2,
+      "nonblank_lines": 2
     },
     {
       "path": "EnumerationTheory/Lean/Chapter05/Core.lean",
@@ -2880,17 +2901,17 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter05/Section01.lean",
-      "sha256": "67f666f04336f4f4e972f3623e792b07685e05f8c31bdfd5bfcf6a574b3863a6",
-      "bytes": 7969,
-      "physical_lines": 194,
-      "nonblank_lines": 171
+      "sha256": "b96a0ada3f58785b91b9d8f94bf592d6b30216349896c5adbbd82f18183d1bc9",
+      "bytes": 9163,
+      "physical_lines": 215,
+      "nonblank_lines": 189
     },
     {
       "path": "EnumerationTheory/Lean/Chapter05/Section02.lean",
-      "sha256": "de2bfbd29c3cfd0b7e1972e6bcd1f18d0327d574a46f21f754009fecac375f85",
-      "bytes": 13634,
-      "physical_lines": 331,
-      "nonblank_lines": 289
+      "sha256": "a9e20666db1faa7b8dd9a3f21fd5e10b83acde2c9ef61ea57ef5c86dc76f96fe",
+      "bytes": 13550,
+      "physical_lines": 329,
+      "nonblank_lines": 288
     },
     {
       "path": "EnumerationTheory/Lean/Chapter05/Section03.lean",
@@ -2908,8 +2929,8 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter05/Section05.lean",
-      "sha256": "e7594517c92570fa7edc26ea92b754a3ec06e489a05df84f66d897073ac59ac8",
-      "bytes": 8468,
+      "sha256": "9630a7bec65d1d167a6358cd22d2955bce69493e38f455aa20e785ae6d7fd234",
+      "bytes": 8480,
       "physical_lines": 210,
       "nonblank_lines": 181
     },
@@ -2943,10 +2964,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter06/Common.lean",
-      "sha256": "6b9d346eb02d4e949dd11afcee0a71a8540d5cec60e5e1fc61aa67b8b396d5e6",
-      "bytes": 21526,
-      "physical_lines": 469,
-      "nonblank_lines": 369
+      "sha256": "e04227a1170a26ff9986d0052c68e7b7bae8c072956786d49dd0ecb5abea67ee",
+      "bytes": 21611,
+      "physical_lines": 471,
+      "nonblank_lines": 371
     },
     {
       "path": "EnumerationTheory/Lean/Chapter06/Core.lean",
@@ -2957,10 +2978,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter06/Section01.lean",
-      "sha256": "1837ef26cc07d06380377cd39b4f84016b453e39da05c10966880b865962fe89",
-      "bytes": 4610,
-      "physical_lines": 130,
-      "nonblank_lines": 112
+      "sha256": "08e7f34214e0a30725fd8c815f0dccbc5dd10969b95cf07721cf17b1cb74993e",
+      "bytes": 4734,
+      "physical_lines": 131,
+      "nonblank_lines": 113
     },
     {
       "path": "EnumerationTheory/Lean/Chapter06/Section02.lean",
@@ -2978,10 +2999,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter06/Section04.lean",
-      "sha256": "5e1a01e7a80cee0765472f97b4c63cdbe5aed7de5998257fbe53fb7c6433506b",
-      "bytes": 7628,
-      "physical_lines": 201,
-      "nonblank_lines": 175
+      "sha256": "7d7650eac375f3cf76dc57f5ec4bc6cfba11f68a4d4f7176b0bf9d54db4619fe",
+      "bytes": 9919,
+      "physical_lines": 236,
+      "nonblank_lines": 207
     },
     {
       "path": "EnumerationTheory/Lean/Chapter06/Section05.lean",
@@ -3069,17 +3090,17 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter07/Section08.lean",
-      "sha256": "157a988416fe538d3406764f6141802001acb66e4005de97425e57d3c218323f",
-      "bytes": 4791,
+      "sha256": "f93584894e2f82c718587cfc18b352ace0ab3af4724cbfa5cba23509043fe601",
+      "bytes": 4789,
       "physical_lines": 130,
       "nonblank_lines": 108
     },
     {
       "path": "EnumerationTheory/Lean/Chapter07/Section09.lean",
-      "sha256": "060e39aa746c2474e76a9e8cf7ddd79823e366f0192f4fca464b0e76358d91c1",
-      "bytes": 5758,
-      "physical_lines": 145,
-      "nonblank_lines": 122
+      "sha256": "a0ad425479199362a58e4132167cda0b7154eb55d2be828a81638e6edede2613",
+      "bytes": 6587,
+      "physical_lines": 162,
+      "nonblank_lines": 136
     },
     {
       "path": "EnumerationTheory/Lean/Chapter07/Section10.lean",
@@ -3125,10 +3146,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter08/Common.lean",
-      "sha256": "a5d8a7daff6a7a50e30dc6342ab8f38dc1dc7afaf49ee4c86462681a975cd27e",
-      "bytes": 40058,
-      "physical_lines": 814,
-      "nonblank_lines": 687
+      "sha256": "93bef7c6269433c0f59f99e23607d442a91d0e56b86658a4498ba6c6e436ed64",
+      "bytes": 40796,
+      "physical_lines": 828,
+      "nonblank_lines": 700
     },
     {
       "path": "EnumerationTheory/Lean/Chapter08/Core.lean",
@@ -3195,10 +3216,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter09/Common.lean",
-      "sha256": "2e33f109223216ead54ac5c03a05725676c5074573dbe3fa0cce8b884a07bda8",
-      "bytes": 58958,
-      "physical_lines": 1226,
-      "nonblank_lines": 1080
+      "sha256": "b3f6a7571489b78d4ebfcd8575a0974260203231d61da338bfa1a894fee9905b",
+      "bytes": 58262,
+      "physical_lines": 1205,
+      "nonblank_lines": 1060
     },
     {
       "path": "EnumerationTheory/Lean/Chapter09/Core.lean",
@@ -3237,10 +3258,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter09/Section05.lean",
-      "sha256": "20b2bbf698d3c9badf31503bbadd590cc8bd5b5bbb5aed4253b3c5153310fb04",
-      "bytes": 2009,
-      "physical_lines": 70,
-      "nonblank_lines": 58
+      "sha256": "b16930a79b7df8662cc150a11d735d030b2dda547252adfb8cd426b89c3ad6d2",
+      "bytes": 2216,
+      "physical_lines": 74,
+      "nonblank_lines": 62
     },
     {
       "path": "EnumerationTheory/Lean/Chapter09/Section06.lean",
@@ -3258,10 +3279,10 @@
     },
     {
       "path": "EnumerationTheory/Lean/Chapter09/Section08.lean",
-      "sha256": "60848f5a8b78044a9e83df84378c2b3e0b08188273d8cb10ae6a9930eb02e334",
-      "bytes": 1997,
-      "physical_lines": 66,
-      "nonblank_lines": 52
+      "sha256": "37ba16bea4541b2afa8b0862d25801e300cda28582a8fb3676ac3c1bc76fdf9c",
+      "bytes": 2025,
+      "physical_lines": 67,
+      "nonblank_lines": 53
     },
     {
       "path": "EnumerationTheory/Lean/Chapter09/Section09.lean",
@@ -3544,6 +3565,13 @@
       "nonblank_lines": 51
     },
     {
+      "path": "EnumerationTheory/Lean/Tests/General/AxiomAudit.lean",
+      "sha256": "33a3fdec00eee69447c0992417edf1eca3c1c7ca157285433ae425e8fdfef0ba",
+      "bytes": 1571,
+      "physical_lines": 40,
+      "nonblank_lines": 34
+    },
+    {
       "path": "EnumerationTheory/Lean/Tests/General/EntropyProbe.lean",
       "sha256": "370b9eff2989fcccfdb35f7b309d289a72e85b577799e597f107082f12cc9999",
       "bytes": 261,
@@ -3573,10 +3601,31 @@
     },
     {
       "path": "EnumerationTheory/Lean/Textbook.lean",
-      "sha256": "6913ab7812a55d39e05f12ee7c56a62cde07407d5986cbec29fb547180fc3674",
-      "bytes": 369,
-      "physical_lines": 11,
-      "nonblank_lines": 9
+      "sha256": "9226d95297f92042ad9d5318af719805d2894d52875a728461583f3f32d1e316",
+      "bytes": 418,
+      "physical_lines": 13,
+      "nonblank_lines": 12
+    },
+    {
+      "path": "EnumerationTheory/Lean/TextbookFoundation/MeasurePreservingSystem.lean",
+      "sha256": "9c75a09dced7badcae39e5936684be2a8567f562674d337b8d2437dbbd4cb643",
+      "bytes": 5082,
+      "physical_lines": 131,
+      "nonblank_lines": 100
+    },
+    {
+      "path": "EnumerationTheory/Lean/TextbookFoundation/NilSystems.lean",
+      "sha256": "9458b08464a4a1017ae7bd8e379587771dba3c5c3d3e806976eb807aaa061a8f",
+      "bytes": 2599,
+      "physical_lines": 55,
+      "nonblank_lines": 46
+    },
+    {
+      "path": "EnumerationTheory/Lean/TextbookFoundation/TopologicalSystem.lean",
+      "sha256": "21e4ac2540cd44940ebf70e6f598a6da561e76deb64cb486af650bd9adb6f0a6",
+      "bytes": 5805,
+      "physical_lines": 159,
+      "nonblank_lines": 114
     },
     {
       "path": "EnumerationTheory/share/Lean/BHKMultipleKhintchine.lean",
@@ -3587,8 +3636,8 @@
     },
     {
       "path": "EnumerationTheory/share/Lean/NLFirst_Pfd28c3cf0fb145e58f2b0f19d4e83368.lean",
-      "sha256": "48e49139d6952ada14ab2a3030e2dcb49fd52021de5f8a288c6319eeb2467dd6",
-      "bytes": 4158,
+      "sha256": "6bb39db9bb368911f8c48605fef7506de54e72b359be3712b1e676818189edaf",
+      "bytes": 4171,
       "physical_lines": 97,
       "nonblank_lines": 89
     },

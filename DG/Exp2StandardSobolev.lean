@@ -8,70 +8,20 @@ noncomputable section
 
 namespace Exp2
 
-/-- The standard real `L²` space on the reference interval, with equality modulo almost
-everywhere equality supplied by Mathlib's `Lp` quotient. -/
+/-- The real `L²` quotient space on the reference interval. -/
 abbrev ReferenceL2 := Lp ℝ 2 (volume.restrict (referenceCell : Set ℝ))
 
-/-- The standard integer-order Sobolev graph space on `(0,1)`: an element consists of its
-`L²` equivalence classes of weak derivatives through order `n`.  Unlike `SobolevMapOn`, all
-stored functions here are genuine `Lp` quotient elements. -/
-structure StandardSobolevOnReference (n : ℕ) where
-  derivative : Fin (n + 1) → ReferenceL2
-  weakDerivative_succ : ∀ (j : ℕ) (hj : j < n),
-    WeakDerivativeOn referenceCell
-      (derivative ⟨j, Nat.lt_succ_iff.mpr (Nat.le_of_lt hj)⟩ : ℝ → ℝ)
-      (derivative ⟨j + 1, Nat.lt_succ_iff.mpr (Nat.succ_le_of_lt hj)⟩ : ℝ → ℝ)
+/-- The Sobolev space on the reference interval `(0,1)`. -/
+abbrev StandardSobolevOnReference (n : ℕ) := StandardSobolevOn n referenceCell
 
-namespace StandardSobolevOnReference
-
-/-- A total function-valued representative of the `j`th `Lp` derivative class.  Values above
-the Sobolev order are set to zero and are never part of the public semantics. -/
-def derivativeFn {n : ℕ} (w : StandardSobolevOnReference n) (j : ℕ) : ℝ → ℝ :=
-  if h : j ≤ n then
-    (w.derivative ⟨j, by omega⟩ : ℝ → ℝ)
-  else
-    0
-
-@[simp] theorem derivativeFn_eq {n : ℕ} (w : StandardSobolevOnReference n)
-    {j : ℕ} (hj : j ≤ n) :
-    w.derivativeFn j = (w.derivative ⟨j, by omega⟩ : ℝ → ℝ) := by
-  simp [derivativeFn, hj]
-
-theorem derivativeFn_memLp {n : ℕ} (w : StandardSobolevOnReference n)
-    {j : ℕ} (hj : j ≤ n) :
-    MemLp (w.derivativeFn j) 2 (volume.restrict referenceCell) := by
-  rw [w.derivativeFn_eq hj]
-  exact Lp.memLp _
-
-theorem derivativeFn_weakDerivative_succ {n : ℕ}
-    (w : StandardSobolevOnReference n) {j : ℕ} (hj : j < n) :
-    WeakDerivativeOn referenceCell (w.derivativeFn j) (w.derivativeFn (j + 1)) := by
-  rw [w.derivativeFn_eq (Nat.le_of_lt hj),
-    w.derivativeFn_eq (Nat.succ_le_of_lt hj)]
-  exact w.weakDerivative_succ j hj
-
-end StandardSobolevOnReference
-
-/-- Distributional weak derivatives are invariant when both representatives are changed on
-null sets. -/
+/-- Distributional derivatives on the reference interval are invariant under
+almost-everywhere changes of both representatives. -/
 theorem WeakDerivativeOn.congr_ae_reference {f f' g g' : ℝ → ℝ}
     (hfg : WeakDerivativeOn referenceCell f g)
     (hff' : f =ᵐ[volume.restrict referenceCell] f')
     (hgg' : g =ᵐ[volume.restrict referenceCell] g') :
-    WeakDerivativeOn referenceCell f' g' := by
-  intro φ
-  calc
-    (∫ x, f' x * deriv φ x ∂(volume.restrict referenceCell)) =
-        ∫ x, f x * deriv φ x ∂(volume.restrict referenceCell) := by
-          apply integral_congr_ae
-          filter_upwards [hff'] with x hx
-          rw [hx]
-    _ = -(∫ x, g x * φ x ∂(volume.restrict referenceCell)) := hfg φ
-    _ = -(∫ x, g' x * φ x ∂(volume.restrict referenceCell)) := by
-          congr 1
-          apply integral_congr_ae
-          filter_upwards [hgg'] with x hx
-          rw [hx]
+    WeakDerivativeOn referenceCell f' g' :=
+  hfg.congr_ae hff' hgg'
 
 /-- Forgetting the chosen continuous representative sends the concrete project model to the
 standard `Lp` quotient model. -/
@@ -239,14 +189,8 @@ theorem standard_reference_cell_estimate (k : ℕ) :
 /-- The standard real `L²` quotient space on a physical cell. -/
 abbrev CellL2 (a h : ℝ) := Lp ℝ 2 (volume.restrict (cell a h : Set ℝ))
 
-/-- Standard integer-order Sobolev data on a physical cell, expressed entirely through
-Mathlib `Lp` equivalence classes and distributional weak derivatives. -/
-structure StandardSobolevOnCell (n : ℕ) (a h : ℝ) where
-  derivative : Fin (n + 1) → CellL2 a h
-  weakDerivative_succ : ∀ (j : ℕ) (hj : j < n),
-    WeakDerivativeOn (cell a h)
-      (derivative ⟨j, Nat.lt_succ_iff.mpr (Nat.le_of_lt hj)⟩ : ℝ → ℝ)
-      (derivative ⟨j + 1, Nat.lt_succ_iff.mpr (Nat.succ_le_of_lt hj)⟩ : ℝ → ℝ)
+/-- The Sobolev space on the physical cell `(a, a+h)`. -/
+abbrev StandardSobolevOnCell (n : ℕ) (a h : ℝ) := StandardSobolevOn n (cell a h)
 
 namespace StandardSobolevOnCell
 

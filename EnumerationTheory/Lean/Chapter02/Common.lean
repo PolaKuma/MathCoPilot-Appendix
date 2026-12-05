@@ -40,9 +40,10 @@ def IsErgodic (M : System.{u}) : Prop :=
       M.μ (Chapter00.symmDiff (M.T ⁻¹' A) A) = 0 ->
         M.μ A = 0 ∨ M.μ A = 1
 
+/-- Ergodicity for a possibly infinite measure, as in Remark 2.1.2. -/
 def IsErgodicNonProbability (M : System.{u}) : Prop :=
-  ∀ A : Set M.X, MeasurableSet A ->
-    M.μ (Chapter00.symmDiff (M.T ⁻¹' A) A) = 0 ->
+  MeasureTheory.MeasurePreserving M.T M.μ M.μ ∧
+    ∀ A : Set M.X, MeasurableSet A -> M.T ⁻¹' A = A ->
       M.μ A = 0 ∨ M.μ Aᶜ = 0
 
 def IsAlmostInvariantSet (M : System.{u}) (A : Set M.X) : Prop :=

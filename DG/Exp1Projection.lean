@@ -1053,7 +1053,7 @@ theorem projectionTrajectory_exists (K : ℕ) {N : ℕ} (mesh : PeriodicMesh N)
   rw [hdt]
   exact hcomm
 
-/-- Equations (6)--(7): on mesh families with one fixed quasi-uniformity ratio, the local
+/-- The `L²` part of equation (6): on mesh families with one fixed quasi-uniformity ratio, the local
 Gauss--Radau projection has order `K+1`, with a constant independent of the mesh size. -/
 theorem gaussRadau_projection_error_bound (K : ℕ) {a T ρ : ℝ}
     (hT : 0 < T) (_hρ : 1 ≤ ρ)

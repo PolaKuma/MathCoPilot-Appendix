@@ -301,8 +301,19 @@ def IsSpatialModelOfMeasureAlgebraSystem
     (A : MeasureAlgebraSystemData.{u}) (M : System.{u}) : Prop :=
   IsMeasureAlgebraSystemIsomorphism A (inducedMeasureAlgebraSystem M)
 
-def IsSemiConjugateSystem (factor extension : System.{u}) : Prop :=
-  ∃ π : extension.X -> factor.X, Chapter01.IsFactorMap extension factor π
+/-- A measure-algebra homomorphism commuting with the two dynamics. -/
+def IsMeasureAlgebraSystemHom {B : MeasureAlgebraSystemData.{u}}
+    {A : MeasureAlgebraSystemData.{v}}
+    (Φ : MeasureAlgebraHomData B.toMeasureAlgebraData A.toMeasureAlgebraData) : Prop :=
+  IsMeasureAlgebraHom Φ ∧ ∀ b : B.carrier,
+    A.equiv (Φ.map (B.transform b)) (A.transform (Φ.map b))
+
+/-- Source: Definition 4.2.2. A factor in the measure-algebra sense. -/
+def IsSemiConjugateSystem (factor : System.{v}) (extension : System.{u}) : Prop :=
+  ∃ Φ : MeasureAlgebraHomData (inducedMeasureAlgebra factor.toProbabilitySpace)
+      (inducedMeasureAlgebra extension.toProbabilitySpace),
+    IsMeasureAlgebraSystemHom (B := inducedMeasureAlgebraSystem factor)
+      (A := inducedMeasureAlgebraSystem extension) Φ
 
 def IsInvertibleModNull (M : System.{u}) : Prop :=
   ∃ S : M.X -> M.X, Measurable S ∧
@@ -558,32 +569,74 @@ def IsConjugateToInverseSystem (M : System.{u}) : Prop :=
     IsSystemConjugate M
       { X := M.X, measurableSpace := M.measurableSpace, μ := M.μ, T := S }
 
+/-- The quotient by a compact group of measure-preserving automorphisms
+commuting with the dynamics, as in Definition 4.5.1. The factor σ-algebra
+is the invariant σ-algebra of the action, modulo null sets. -/
+def IsCompactGroupQuotient (extension factor : System.{u})
+    (K : Type u) [Group K] [TopologicalSpace K] [IsTopologicalGroup K] [CompactSpace K]
+    (π : extension.X → factor.X) : Prop :=
+  Chapter01.IsFactorMap extension factor π ∧
+  ∃ act : K → extension.X → extension.X,
+    (∀ k, MeasureTheory.MeasurePreserving (act k) extension.μ extension.μ) ∧
+    (∀ x, act 1 x = x) ∧
+    (∀ k l x, act (k * l) x = act k (act l x)) ∧
+    (∀ k l, (act k =ᵐ[extension.μ] act l) → k = l) ∧
+    (∀ k, (fun x => act k (extension.T x)) =ᵐ[extension.μ]
+      (fun x => extension.T (act k x))) ∧
+    (∀ A : Set extension.X, MeasurableSet A → ∀ l : K,
+      Continuous (fun k => (extension.μ (Chapter00.symmDiff
+        ((act k) ⁻¹' A) ((act l) ⁻¹' A))).toReal)) ∧
+    ∀ A : Set extension.X, MeasurableSet A →
+      (∀ k, extension.μ (Chapter00.symmDiff ((act k) ⁻¹' A) A) = 0) ↔
+      ∃ B : Set factor.X, MeasurableSet B ∧
+        extension.μ (Chapter00.symmDiff A (π ⁻¹' B)) = 0
+
 def IsGroupExtension (extension factor : System.{u}) : Prop :=
   ∃ K : Type u, ∃ _ : Group K, ∃ _ : TopologicalSpace K,
   ∃ _ : IsTopologicalGroup K, ∃ _ : CompactSpace K,
-  ∃ π : extension.X -> factor.X, ∃ act : K -> extension.X -> extension.X,
-    Chapter01.IsFactorMap extension factor π ∧
-    (∀ k, Measurable (act k) ∧
-      MeasureTheory.MeasurePreserving (act k) extension.μ extension.μ) ∧
-    (∀ x, act 1 x = x) ∧
-    (∀ k l x, act (k * l) x = act k (act l x)) ∧
-    (∀ k x, π (act k x) = π x) ∧
-    ∀ x y, π x = π y -> ∃ k, act k x = y
+    ∃ π : extension.X → factor.X, IsCompactGroupQuotient extension factor K π
 
-def IsSkewProductExtension (extension factor : System.{u}) : Prop :=
-  ∃ K : Type u, ∃ mK : MeasurableSpace K,
-  ∃ ρ : @MeasureTheory.Measure K mK, MeasureTheory.IsProbabilityMeasure ρ ∧
-  ∃ cocycle : factor.X -> K -> K,
-  Measurable (fun p : factor.X × K => cocycle p.1 p.2) ∧
-  (∀ᵐ y ∂factor.μ, MeasureTheory.MeasurePreserving (cocycle y) ρ ρ) ∧
-  ∃ e : extension.X -> factor.X × K,
-  ∃ inv : factor.X × K -> extension.X,
+/-- A measure isomorphism over `π` to a map on a product probability space. -/
+def IsSkewProductRealization (extension factor : System.{u})
+    (π : extension.X → factor.X) {K : Type u} [MeasurableSpace K]
+    (ρ : MeasureTheory.Measure K) (cocycle : factor.X → K → K) : Prop :=
+  ∃ e : extension.X → factor.X × K, ∃ inv : factor.X × K → extension.X,
     Measurable e ∧ Measurable inv ∧
     (fun x => inv (e x)) =ᵐ[extension.μ] id ∧
     (fun x => e (inv x)) =ᵐ[factor.μ.prod ρ] id ∧
     MeasureTheory.Measure.map e extension.μ = factor.μ.prod ρ ∧
+    (fun x => (e x).1) =ᵐ[extension.μ] π ∧
     ∀ᵐ x ∂extension.μ,
       e (extension.T x) = (factor.T (e x).1, cocycle (e x).1 (e x).2)
+
+/-- A spatial skew-product realization with invertible probability-preserving
+fiber maps, over the specified factor map. -/
+def IsSkewProductOver (extension factor : System.{u})
+    (π : extension.X → factor.X) : Prop :=
+  ∃ K : Type u, ∃ _ : MeasurableSpace K, ∃ _ : StandardBorelSpace K,
+  ∃ ρ : MeasureTheory.Measure K, MeasureTheory.IsProbabilityMeasure ρ ∧
+  ∃ cocycle inverse : factor.X → K → K,
+    Measurable (fun p : factor.X × K => cocycle p.1 p.2) ∧
+    Measurable (fun p : factor.X × K => inverse p.1 p.2) ∧
+    (∀ᵐ y ∂factor.μ, MeasureTheory.MeasurePreserving (cocycle y) ρ ρ ∧
+      (fun k => inverse y (cocycle y k)) =ᵐ[ρ] id ∧
+      (fun k => cocycle y (inverse y k)) =ᵐ[ρ] id) ∧
+    IsSkewProductRealization extension factor π ρ cocycle
+
+def IsSkewProductExtension (extension factor : System.{u}) : Prop :=
+  ∃ π : extension.X → factor.X, Chapter01.IsFactorMap extension factor π ∧
+    IsSkewProductOver extension factor π
+
+/-- A group skew product has Haar probability on its compact group fiber and
+left translations by the group-valued cocycle. -/
+def IsGroupSkewProductOver (extension factor : System.{u})
+    (π : extension.X → factor.X) (K : Type u)
+    [Group K] [TopologicalSpace K] [IsTopologicalGroup K] [CompactSpace K] : Prop :=
+  ∃ _ : MeasurableSpace K, ∃ _ : BorelSpace K,
+  ∃ ρ : MeasureTheory.Measure K, MeasureTheory.IsProbabilityMeasure ρ ∧
+    MeasureTheory.Measure.IsHaarMeasure ρ ∧
+    ∃ a : factor.X → K, Measurable a ∧
+      IsSkewProductRealization extension factor π ρ (fun y k => a y * k)
 
 def IsHereditaryFamily {X : Type u} (𝓗 : Set (Set X)) : Prop :=
   𝓗.Nonempty ∧ ∀ A B : Set X, A ⊆ B -> B ∈ 𝓗 -> A ∈ 𝓗
@@ -618,19 +671,24 @@ def LocalInversionForCountableFibers : Prop :=
         (⋃ n, A n) = Set.univ
 
 def RohlinSkewProductTheoremStatement : Prop :=
-  ∀ extension factor : System.{u}, IsSemiConjugateSystem factor extension ->
+  ∀ extension factor : System.{u}, ∀ π : extension.X → factor.X,
+    Chapter01.IsFactorMap extension factor π ->
     IsLebesgueProbabilitySpace extension.toProbabilitySpace ->
     IsLebesgueProbabilitySpace factor.toProbabilitySpace ->
     IsInvertibleModNull extension -> IsInvertibleModNull factor ->
     Chapter02.IsErgodic extension -> Chapter02.IsErgodic factor ->
-      IsSkewProductExtension extension factor
+      IsSkewProductOver extension factor π
 
+/-- The group skew-product conclusion for the same group and factor map. -/
 def GroupSkewProductRepresentationStatement : Prop :=
-  ∀ extension factor : System.{u}, Chapter02.IsErgodic extension ->
-    IsLebesgueProbabilitySpace extension.toProbabilitySpace ->
-    IsLebesgueProbabilitySpace factor.toProbabilitySpace ->
-    IsInvertibleModNull extension -> IsInvertibleModNull factor ->
-    IsGroupExtension extension factor -> IsSkewProductExtension extension factor
+  ∀ (extension factor : System.{u}) (K : Type u)
+    [Group K] [TopologicalSpace K] [IsTopologicalGroup K] [CompactSpace K],
+    ∀ π : extension.X → factor.X,
+      Chapter02.IsErgodic extension ->
+      IsLebesgueProbabilitySpace extension.toProbabilitySpace ->
+      IsLebesgueProbabilitySpace factor.toProbabilitySpace ->
+      IsCompactGroupQuotient extension factor K π ->
+        IsGroupSkewProductOver extension factor π K
 
 structure ErgodicDecompositionData (M : System.{u}) where
   Y : Type u

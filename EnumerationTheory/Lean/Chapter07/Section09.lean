@@ -37,7 +37,7 @@ def groupBowenBall {G : Type u} [TopologicalSpace G] [Group G]
 theorem compactAbelianGroup_affineEntropyFormula
     {G : Type u} [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G]
     [PseudoMetricSpace G] [CompactSpace G]
-    (a : G) (A : G →* G) (hA : Continuous A)
+    (a : G) (A : G →* G) (hA : Continuous A) (hsurj : Function.Surjective A)
     (μ : MeasureOn G) (hhaar : IsHaarProbabilityMeasure μ)
     (hmetric : ∀ x y z : G, dist (z * x) (z * y) = dist x y) :
     entropyMap (affineGroupSystem a A) μ = entropyMap (groupEndomorphismSystem A) μ ∧
@@ -124,21 +124,38 @@ theorem finiteDimensionalLinearMap_entropyFormula
       ∑ i : Fin d, (max 0 (Real.log ‖eigenvalues i‖) : ℝ) := by
   sorry
 
-def IsToralAffineRealization {d : ℕ}
-    (S : System.{u}) (A : Matrix (Fin d) (Fin d) ℝ) : Prop :=
-  ∃ L : System.{0}, L = realLinearSystem A ∧
-    ∃ _ : PseudoMetricSpace S.X, ∃ _ : PseudoMetricSpace L.X,
-      ∃ π : L.X -> S.X, HasToralLinearLift L S π
+/-- The `d`-torus with each coordinate taken modulo one. -/
+abbrev Torus (d : ℕ) := Fin d → AddCircle (1 : ℝ)
 
-/-- Source: Theorem 7.9.6. -/
+/-- An integer matrix acts by integral linear combinations of the circle
+coordinates, so the action descends from `ℝᵈ` to the torus. -/
+def toralEndomorphism {d : ℕ} (A : Matrix (Fin d) (Fin d) ℤ)
+    (x : Torus d) : Torus d :=
+  fun i => ∑ j, A i j • x j
+
+def toralAffineSystem {d : ℕ} (a : Torus d)
+    (A : Matrix (Fin d) (Fin d) ℤ) : System.{0} where
+  X := Torus d
+  topology := inferInstance
+  T := fun x => a + toralEndomorphism A x
+
+/-- Haar probability on the torus, characterized by invariance under all
+translations. -/
+def IsTorusHaarProbability {d : ℕ} (μ : MeasureOn (Torus d)) : Prop :=
+  Chapter06.IsProbabilityBorelMeasure μ ∧
+    ∀ a : Torus d, Chapter06.pushForwardMeasure (fun x => a + x) μ = μ
+
+/-- Source: Theorem 7.9.6, printed p. 300. -/
 theorem toralAffineMap_entropyFormula
-    {d : ℕ} (S : System.{u}) (A : Matrix (Fin d) (Fin d) ℝ)
-    (eigenvalues : Fin d -> ℂ) (μ : MeasureOn S.X)
-    (htorus : IsToralAffineRealization S A)
-    (heigen : IsComplexEigenvalueList A eigenvalues)
-    (hhaar : Chapter06.IsInvariantMeasure S μ) :
-    topologicalEntropy S = entropyMap S μ ∧
-      entropyMap S μ = ∑ i : Fin d, (max 0 (Real.log ‖eigenvalues i‖) : ℝ) := by
+    {d : ℕ} (a : Torus d) (A : Matrix (Fin d) (Fin d) ℤ)
+    (eigenvalues : Fin d -> ℂ) (μ : MeasureOn (Torus d))
+    (hsurj : Function.Surjective (toralEndomorphism A))
+    (heigen : IsComplexEigenvalueList (A.map (Int.cast : ℤ → ℝ)) eigenvalues)
+    (hhaar : IsTorusHaarProbability μ) :
+    topologicalEntropy (toralAffineSystem a A) = entropyMap (toralAffineSystem a A) μ ∧
+    entropyMap (toralAffineSystem a A) μ = entropyMap (toralAffineSystem 0 A) μ ∧
+    entropyMap (toralAffineSystem 0 A) μ =
+      ∑ i : Fin d, (max 0 (Real.log ‖eigenvalues i‖) : ℝ) := by
   sorry
 
 end Section09

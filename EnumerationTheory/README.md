@@ -17,8 +17,7 @@ Stable imports are `Chapter00` through `Chapter09`; `Textbook` is the
 end-to-end entry. Root-level probes were moved to `Lean/Tests/`, and generated
 check reports are outside the source tree.
 
-See [`Lean/VERIFICATION.md`](Lean/VERIFICATION.md) for the chapter-by-chapter
-compile status, direct `sorry` counts, imported-risk counts, code volume,
-structural audit, and GitHub upload guidance. Chapter 2's exact remaining BHK
-boundary is documented in
-[`Documents/Chapter02_STAGE.md`](Documents/Chapter02_STAGE.md).
+See the [source alignment review](Documents/SEMANTIC_AUDIT.md) for the
+textbook cross-reference and statement corrections. The [verification
+manifest](Lean/VERIFICATION.md) documents the Lean build and proof boundaries.
+Chapter 2's BHK input is described in [the Chapter 2 staging notes](Documents/Chapter02_STAGE.md).

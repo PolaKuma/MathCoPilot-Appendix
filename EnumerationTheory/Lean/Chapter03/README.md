@@ -14,6 +14,6 @@ Chapter03/
 `LimitLaws/` contains metric, Lévy, and error-law support. Each directory has
 an `All.lean` aggregate.
 
-Verification: `Chapter03.lean` passes with 119 dependency files, zero errors,
-warnings, `sorry`, or imported proof risks. See
-[`../VERIFICATION.md`](../VERIFICATION.md).
+The Gauss digit shift and complete-quotient formulas are proved in Sections 1
+and 2. Remark 3.1.9 records the Hausdorff dimension of Littlewood's exceptional
+set as an open proposition. See [the verification manifest](../VERIFICATION.md).

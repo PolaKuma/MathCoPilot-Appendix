@@ -1,4 +1,5 @@
 import Chapter00.Common
+import TextbookFoundation.MeasurePreservingSystem
 
 noncomputable section
 
@@ -8,123 +9,6 @@ open scoped BigOperators
 namespace Chapter01
 
 universe u v w
-
-abbrev SetFamily (X : Type u) := Chapter00.SetFamily X
-
-structure ProbabilitySpaceData where
-  X : Type u
-  measurableSpace : MeasurableSpace X
-  μ : @MeasureTheory.Measure X measurableSpace
-
-structure MeasurePreservingSystemData where
-  X : Type u
-  measurableSpace : MeasurableSpace X
-  μ : @MeasureTheory.Measure X measurableSpace
-  T : X -> X
-
-attribute [instance] ProbabilitySpaceData.measurableSpace
-  MeasurePreservingSystemData.measurableSpace
-
-namespace ProbabilitySpaceData
-
-def 𝓧 (P : ProbabilitySpaceData) : SetFamily P.X :=
-  {A | MeasurableSet A}
-
-def integral (P : ProbabilitySpaceData) (f : P.X -> ℂ) : ℂ :=
-  ∫ x, f x ∂P.μ
-
-def lpMember (P : ProbabilitySpaceData) (p : ENNReal) (f : P.X -> ℂ) : Prop :=
-  MeasureTheory.MemLp f p P.μ
-
-def lpNorm (P : ProbabilitySpaceData) (p : ENNReal) (f : P.X -> ℂ) : ℝ :=
-  (MeasureTheory.eLpNorm f p P.μ).toReal
-
-end ProbabilitySpaceData
-
-namespace MeasurePreservingSystemData
-
-def 𝓧 (S : MeasurePreservingSystemData) : SetFamily S.X :=
-  {A | MeasurableSet A}
-
-def integral (S : MeasurePreservingSystemData) (f : S.X -> ℂ) : ℂ :=
-  ∫ x, f x ∂S.μ
-
-def lpMember (S : MeasurePreservingSystemData) (p : ENNReal) (f : S.X -> ℂ) : Prop :=
-  MeasureTheory.MemLp f p S.μ
-
-def lpNorm (S : MeasurePreservingSystemData) (p : ENNReal) (f : S.X -> ℂ) : ℝ :=
-  (MeasureTheory.eLpNorm f p S.μ).toReal
-
-end MeasurePreservingSystemData
-
-def MeasurePreservingSystemData.toProbabilitySpace (S : MeasurePreservingSystemData.{u}) :
-    ProbabilitySpaceData.{u} where
-  X := S.X
-  measurableSpace := S.measurableSpace
-  μ := S.μ
-
-def IsProbabilitySpace (P : ProbabilitySpaceData.{u}) : Prop :=
-  MeasureTheory.IsProbabilityMeasure P.μ
-
-/-- Source: Definition 1.1.1(a), measurable transformation. -/
-def IsMeasurableMap {X : Type u} {Y : Type v}
-    (𝓧 : SetFamily X) (𝓨 : SetFamily Y) (T : X -> Y) : Prop :=
-  ∀ B : Set Y, B ∈ 𝓨 -> T ⁻¹' B ∈ 𝓧
-
-/-- Source: Definition 1.1.1(b), measure-preserving transformation. -/
-def IsMeasurePreservingMap {X : Type u} {Y : Type v}
-    (𝓧 : SetFamily X) (μ : Set X -> ENNReal)
-    (𝓨 : SetFamily Y) (ν : Set Y -> ENNReal) (T : X -> Y) : Prop :=
-  IsMeasurableMap 𝓧 𝓨 T ∧ ∀ B : Set Y, B ∈ 𝓨 -> μ (T ⁻¹' B) = ν B
-
-/-- Source: Definition 1.1.1(c), invertible measure-preserving transformation. -/
-def IsInvertibleMeasurePreservingMap {X : Type u} {Y : Type v}
-    (𝓧 : SetFamily X) (μ : Set X -> ENNReal)
-    (𝓨 : SetFamily Y) (ν : Set Y -> ENNReal) (T : X -> Y) : Prop :=
-  ∃ S : Y -> X,
-    IsMeasurePreservingMap 𝓧 μ 𝓨 ν T ∧
-      IsMeasurePreservingMap 𝓨 ν 𝓧 μ S ∧
-      Function.LeftInverse S T ∧ Function.RightInverse S T
-
-/-- Source: Definition 1.1.2, measure-preserving system. -/
-def IsMeasurePreservingSystem (S : MeasurePreservingSystemData.{u}) : Prop :=
-  IsProbabilitySpace S.toProbabilitySpace ∧
-    MeasureTheory.MeasurePreserving S.T S.μ S.μ
-
-def IsMeasurePreservingOnFullSets (S₁ : MeasurePreservingSystemData.{u})
-    (S₂ : MeasurePreservingSystemData.{v}) (M₁ : Set S₁.X) (M₂ : Set S₂.X)
-    (φ : S₁.X -> S₂.X) : Prop :=
-  M₁ ∈ S₁.𝓧 ∧ M₂ ∈ S₂.𝓧 ∧ S₁.μ M₁ = 1 ∧ S₂.μ M₂ = 1 ∧
-    (∀ x ∈ M₁, φ x ∈ M₂) ∧
-    ∀ B : Set S₂.X, B ∈ S₂.𝓧 ->
-      M₁ ∩ φ ⁻¹' (B ∩ M₂) ∈ S₁.𝓧 ∧
-        S₁.μ (M₁ ∩ φ ⁻¹' (B ∩ M₂)) = S₂.μ (B ∩ M₂)
-
-/-- Source: Definition 1.1.3, factor map up to invariant full-measure subsets. -/
-def IsFactorMap (S₁ : MeasurePreservingSystemData.{u})
-    (S₂ : MeasurePreservingSystemData.{v}) (φ : S₁.X -> S₂.X) : Prop :=
-  IsMeasurePreservingSystem S₁ ∧ IsMeasurePreservingSystem S₂ ∧
-    ∃ M₁ : Set S₁.X, ∃ M₂ : Set S₂.X,
-      S₁.μ M₁ = 1 ∧ S₂.μ M₂ = 1 ∧
-        (∀ x ∈ M₁, S₁.T x ∈ M₁) ∧
-        (∀ y ∈ M₂, S₂.T y ∈ M₂) ∧
-        IsMeasurePreservingOnFullSets S₁ S₂ M₁ M₂ φ ∧
-        ∀ x ∈ M₁, φ (S₁.T x) = S₂.T (φ x)
-
-/-- Source: Definition 1.1.3, isomorphism of measure-preserving systems. -/
-def IsIsomorphicSystems (S₁ : MeasurePreservingSystemData.{u})
-    (S₂ : MeasurePreservingSystemData.{v}) : Prop :=
-  IsMeasurePreservingSystem S₁ ∧ IsMeasurePreservingSystem S₂ ∧
-  ∃ M₁ : Set S₁.X, ∃ M₂ : Set S₂.X,
-  ∃ φ : S₁.X -> S₂.X, ∃ ψ : S₂.X -> S₁.X,
-    S₁.μ M₁ = 1 ∧ S₂.μ M₂ = 1 ∧
-    (∀ x ∈ M₁, S₁.T x ∈ M₁) ∧ (∀ y ∈ M₂, S₂.T y ∈ M₂) ∧
-    IsMeasurePreservingOnFullSets S₁ S₂ M₁ M₂ φ ∧
-    IsMeasurePreservingOnFullSets S₂ S₁ M₂ M₁ ψ ∧
-    (∀ x ∈ M₁, φ x ∈ M₂ ∧ ψ (φ x) = x ∧
-      φ (S₁.T x) = S₂.T (φ x)) ∧
-    ∀ y ∈ M₂, ψ y ∈ M₁ ∧ φ (ψ y) = y ∧
-      ψ (S₂.T y) = S₁.T (ψ y)
 
 /-- Source: Definition 1.1.5, Koopman operator. -/
 def koopman {X : Type u} {Y : Type v} (T : X -> Y) (f : Y -> ℂ) : X -> ℂ :=
@@ -304,14 +188,24 @@ noncomputable def affineGroupSystem {G : Type u} [MeasurableSpace G] [MulOneClas
   μ := m
   T := affineGroupMap a A
 
+/-- A compact metrizable group with its Haar probability and a surjective
+continuous group endomorphism as its time-one map (Example 1.2.10). -/
 def IsEndomorphismSystem (S : MeasurePreservingSystemData.{u}) : Prop :=
-  IsMeasurePreservingSystem S ∧ ∃ mul : S.X -> S.X -> S.X, ∀ x y : S.X, S.T (mul x y) = mul (S.T x) (S.T y)
+  ∃ _ : Group S.X, ∃ _ : TopologicalSpace S.X, ∃ _ : IsTopologicalGroup S.X,
+  ∃ _ : CompactSpace S.X, ∃ _ : TopologicalSpace.MetrizableSpace S.X,
+  ∃ _ : BorelSpace S.X,
+    MeasureTheory.IsProbabilityMeasure S.μ ∧ MeasureTheory.Measure.IsHaarMeasure S.μ ∧
+    ∃ A : S.X →* S.X, Continuous A ∧ Function.Surjective A ∧ S.T = A
 
+/-- The affine map of Example 1.2.11, over a compact metrizable group with
+its Haar probability. -/
 def IsAffineSystem (S : MeasurePreservingSystemData.{u}) : Prop :=
-  IsMeasurePreservingSystem S ∧
-    ∃ mul : S.X -> S.X -> S.X, ∃ a : S.X, ∃ A : S.X -> S.X,
-      (∀ x : S.X, S.T x = mul a (A x)) ∧
-        ∀ x y : S.X, A (mul x y) = mul (A x) (A y)
+  ∃ _ : Group S.X, ∃ _ : TopologicalSpace S.X, ∃ _ : IsTopologicalGroup S.X,
+  ∃ _ : CompactSpace S.X, ∃ _ : TopologicalSpace.MetrizableSpace S.X,
+  ∃ _ : BorelSpace S.X,
+    MeasureTheory.IsProbabilityMeasure S.μ ∧ MeasureTheory.Measure.IsHaarMeasure S.μ ∧
+    ∃ a : S.X, ∃ A : S.X →* S.X,
+      Continuous A ∧ Function.Surjective A ∧ S.T = affineGroupMap a A
 
 def IsSkewProductSystem (X : Type u) (Y : Type v) (Z : Type w)
     [TopologicalSpace X] [CompactSpace X] [TopologicalSpace.MetrizableSpace X]

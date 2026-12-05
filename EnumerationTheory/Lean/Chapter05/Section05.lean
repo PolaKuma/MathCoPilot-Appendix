@@ -169,7 +169,7 @@ def IsPolarDiskCoordinateModel (S : System.{u})
     ∃ r' : Set.Icc (0 : ℝ) 1,
       (r' : ℝ) = Real.sqrt (r : ℝ) ∧
       S.T (polar (r, θ)) =
-        polar (r', θ / 2 + 1 - (r : ℝ))
+        polar (r', (Int.fract θ) ^ 2 + 1 - (r : ℝ))
 
 /--
 Source: Example 5.5.9, Chapter 5, Section 5.

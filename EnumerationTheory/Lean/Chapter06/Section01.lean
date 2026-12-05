@@ -56,20 +56,20 @@ theorem rieszRepresentationForProbabilityMeasures
 
 /-- A standard finite-test-function basic weak-star neighborhood. -/
 def weakStarBasicNeighborhood {X : Type u} [TopologicalSpace X]
-    (μ : MeasureOn X) (F : Finset C(X, ℂ)) (ε : ℝ) : Set (MeasureOn X) :=
+    (μ : MeasureOn X) (F : Finset (BoundedContinuousFunction X ℂ)) (ε : ℝ) : Set (MeasureOn X) :=
   {ν | ∀ f ∈ F, ‖μ.integral f - ν.integral f‖ < ε}
 
 /--
 Source: Theorem 6.1.4, Chapter 6, Section 1.
 Weak-star convergence of measures is convergence of integrals against every
-continuous test function, and finite families of test functions give a
+bounded continuous test function, and finite families of test functions give a
 neighborhood basis.
 -/
 def weakStarTopologyOnMeasuresRemark {X : Type u} [TopologicalSpace X] : Prop :=
   (∀ μn : ℕ -> MeasureOn X, ∀ μ : MeasureOn X,
     Tendsto μn atTop (nhds μ) ↔ weakStarConverges μn μ) ∧
   ∀ μ : MeasureOn X, ∀ V : Set (MeasureOn X),
-    V ∈ nhds μ ↔ ∃ F : Finset C(X, ℂ), ∃ ε : ℝ, 0 < ε ∧
+    V ∈ nhds μ ↔ ∃ F : Finset (BoundedContinuousFunction X ℂ), ∃ ε : ℝ, 0 < ε ∧
       weakStarBasicNeighborhood μ F ε ⊆ V
 
 theorem weakStarTopologyOnMeasuresRemark_holds
@@ -104,7 +104,7 @@ Portmanteau theorem: weak-star convergence is equivalent to closed-set upper
 bounds, open-set lower bounds, and convergence on continuity sets.
 -/
 theorem portmanteauTheorem
-    {X : Type u} [PseudoMetricSpace X]
+    {X : Type u} [MetricSpace X]
     (μn : ℕ -> MeasureOn X) (μ : MeasureOn X) :
     (∀ n, IsProbabilityBorelMeasure (μn n)) -> IsProbabilityBorelMeasure μ ->
       PortmanteauEquivalent μn μ := by
@@ -120,6 +120,7 @@ theorem pushForwardContinuousAffineSurjectiveIff
     [MetricSpace Y] [CompactSpace Y]
     (φ : X -> Y) :
     Continuous φ ->
+      Continuous (pushForwardMeasure φ : MeasureOn X -> MeasureOn Y) ∧
       IsAffineMap (pushForwardMeasure φ : MeasureOn X -> MeasureOn Y) ∧
       (Function.Surjective φ ↔
         ∀ ν : MeasureOn Y, IsProbabilityBorelMeasure ν ->

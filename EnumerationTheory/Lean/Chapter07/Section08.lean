@@ -91,9 +91,9 @@ theorem uniqueMaximalEntropyMeasure_isErgodic
 /-- Source: Example 7.8.9. -/
 theorem fullShift_uniqueMaximalEntropyMeasure
     (k : ℕ) (hk : 2 ≤ k) :
-    ∃! μ : MeasureOn (FullShiftSpace k),
+    ∃ μ : MeasureOn (FullShiftSpace k),
       IsUniformBernoulliMeasure k μ ∧
-        μ ∈ maximalEntropyMeasures (fullShiftSystem k) := by
+        maximalEntropyMeasures (fullShiftSystem k) = {μ} := by
   sorry
 
 def markovCylinder {k n : ℕ} (A : Fin k -> Fin k -> ℕ)
@@ -121,9 +121,9 @@ def IsParryMeasure {k : ℕ} (A : Fin k -> Fin k -> ℕ)
 theorem irreducibleMarkovShift_uniqueParryMaximalMeasure
     {k : ℕ} (A : Fin k -> Fin k -> ℕ)
     (hk : 0 < k) (h01 : IsZeroOneMatrix A) (hirr : IsIrreducibleMatrix A) :
-    ∃! μ : MeasureOn (markovShiftSpace A),
+    ∃ μ : MeasureOn (markovShiftSpace A),
       IsParryMeasure A μ ∧
-        μ ∈ maximalEntropyMeasures (markovShiftSystem A) := by
+        maximalEntropyMeasures (markovShiftSystem A) = {μ} := by
   sorry
 
 end Section08

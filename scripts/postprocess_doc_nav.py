@@ -8,9 +8,8 @@ step rewrites only those empty leaf nodes as the same direct links doc-gen4
 already uses for nested leaf modules.
 
 The DG modules are then grouped under one navigation folder.  It presents
-curated links to the two public results, ``Exp1.main_theorem`` and
-``Exp2.main_theorem``, followed by a collapsed ``Components`` folder containing
-all implementation and audit modules.
+curated links to the source statements and the verified DG-1 estimate,
+followed by a collapsed ``Components`` folder for the experiment modules.
 
 The generated module pages, URLs, declarations, and Lean sources are unchanged.
 """
@@ -35,14 +34,18 @@ DG_MODULE_LINK = re.compile(
 )
 
 DG_HEADER = (
-    '<details class="nav_sect" open>'
+    '<details class="nav_sect" id="mathcopilot-dg" open>'
     "<summary>DG</summary>"
     '<div class="nav_link">'
-    '<a href="./Exp1.html#Exp1.main_theorem">'
-    "DG-1 — Upwind DG error analysis"
+    '<a href="./Exp1SobolevSpace.html#Exp1.theorem1AsStated">'
+    "DG-1 — Theorem 1 as printed"
     "</a></div>"
     '<div class="nav_link">'
-    '<a href="./Exp2.html#Exp2.main_theorem">'
+    '<a href="./Exp1SobolevSpace.html#Exp1.sobolev_global_main_theorem_DGSpace">'
+    "DG-1 — Verified fixed-time estimate"
+    "</a></div>"
+    '<div class="nav_link">'
+    '<a href="./Exp2StandardSobolev.html#Exp2.standard_main_theorem">'
     "DG-2 — Gauss–Radau approximation"
     "</a></div>"
 )
@@ -64,11 +67,12 @@ def main() -> None:
         original,
     )
 
-    dg_matches = list(DG_MODULE_LINK.finditer(rewritten))
+    dg_matches = (
+        [] if 'id="mathcopilot-dg"' in rewritten else list(DG_MODULE_LINK.finditer(rewritten))
+    )
     components = [
         (match.group("module"), match.group("label"))
         for match in dg_matches
-        if match.group("module") not in {"Exp1", "Exp2"}
     ]
     component_html = "".join(
         '<div class="nav_link">'
@@ -89,11 +93,12 @@ def main() -> None:
         dg_count += 1
         return dg_navigation if dg_count == 1 else ""
 
-    rewritten = DG_MODULE_LINK.sub(replace_dg_module, rewritten)
+    if dg_matches:
+        rewritten = DG_MODULE_LINK.sub(replace_dg_module, rewritten)
     args.navbar.write_text(rewritten, encoding="utf-8")
     print(f"Rewrote {leaf_count} empty module nodes as direct links.")
     print(
-        f"Grouped {dg_count} DG module links under two public theorems "
+        f"Grouped {dg_count} DG module links under the source statements and fixed-time estimate "
         f"and a {len(components)}-module Components folder."
     )
 

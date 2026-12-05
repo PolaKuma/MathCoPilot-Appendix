@@ -1,26 +1,41 @@
 {
   "schema_version": 1,
-  "verified_on": "2026-07-27",
+  "verified_on": "2026-12-06",
   "environment": {
     "lean": "4.28.0",
     "mathlib_revision": "8f9d9cff6bd728b17a24e163c9402775d9e6a365",
     "doc_gen4_revision": "a41d5ebebfa77afe737fec8de8ad03fc8b08fdff"
   },
   "source_integrity": {
-    "lean_files": 511,
-    "physical_lines": 162882,
-    "nonblank_lines": 152235,
-    "aggregate_sha256": "0cc53625771977948cd03718846920f02360a9d9f674cf593191475e4149e091"
+    "physical_lines": 163337,
+    "nonblank_lines": 152626,
+    "lean_files": 518,
+    "aggregate_sha256": "9c774935a5761e7ba49190332958d86ada41e8cf0b0726cbe6153434e16c26a4"
   },
   "targets": {
-    "Textbook": {
+    "Textbook and DG build": {
       "result": "passed",
-      "jobs": 8239,
+      "targets": [
+        "AuditExp1Exp2",
+        "Textbook",
+        "Chapter02.AllModules",
+        "Chapter00",
+        "Chapter01",
+        "Chapter02",
+        "Chapter03",
+        "Chapter04",
+        "Chapter05",
+        "Chapter06",
+        "Chapter07",
+        "Chapter08",
+        "Chapter09"
+      ],
+      "jobs": 8519,
       "note": "Build warnings include the documented sorry declarations."
     },
     "AuditExp1Exp2": {
       "result": "passed",
-      "jobs": 2802,
+      "command": "lake env lean DG/AuditExp1Exp2.lean",
       "printed_axioms": {
         "Exp1.main_theorem": [
           "propext",
@@ -51,7 +66,51 @@
           "propext",
           "Classical.choice",
           "Quot.sound"
+        ],
+        "Exp2.standardGaussRadau_moment_and_trace": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Exp2.standardPhysicalProjection_right_trace": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Exp2.standardPhysicalProjection_moment": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Exp2.standardPhysicalProjection_isPolynomial": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
         ]
+      },
+      "checked_propositions": [
+        "Exp1.theorem1AsStated",
+        "Exp1.projectionEstimate6AsStated"
+      ]
+    },
+    "DG:docs": {
+      "result": "passed",
+      "jobs": 5737,
+      "note": "All three DG documentation navigation links resolve to the intended declarations."
+    },
+    "FinalStatementAudit": {
+      "result": "passed",
+      "command": "lake env lean EnumerationTheory/Lean/Tests/General/FinalStatementAudit.lean"
+    },
+    "AxiomAudit": {
+      "result": "passed",
+      "command": "lake env lean EnumerationTheory/Lean/Tests/General/AxiomAudit.lean",
+      "theorems_audited": 897,
+      "standard_axioms_only": 561,
+      "additional_dependencies": {
+        "MathCopilotPrior.bergelsonHostKra_multipleKhintchine": 1,
+        "MathCopilotPrior.chapter04_results": 13,
+        "sorryAx": 322
       }
     }
   }

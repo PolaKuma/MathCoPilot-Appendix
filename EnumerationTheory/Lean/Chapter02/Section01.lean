@@ -76,12 +76,11 @@ private theorem positiveSetOrbitUnionFull (M : System.{u}) (hM : IsErgodic M)
 /-- Source: Definition 2.1.1, Chapter 2, Section 1. -/
 def ergodicityDefinition (M : System.{u}) : Prop := IsErgodic M
 
-/-- Source: Remark 2.1.2, Chapter 2, Section 1. -/
-def nonProbabilityErgodicityAndReturnTimesRemark (M : System.{u}) : Prop :=
-  IsErgodicNonProbability M ∧
-    ∀ A B : Set M.X, A ∈ M.𝓧 -> B ∈ M.𝓧 ->
-      (Chapter01.returnTimes M A B).Nonempty ∨
-        realMeasure M A = 0 ∨ realMeasure M B = 0
+/-- Source: Remark 2.1.2. The two objects are ergodicity for general
+preserved measures and the positive return-time set `N_μ(A,B)`. -/
+def nonProbabilityErgodicityAndReturnTimesRemark (M : System.{u}) :
+    Prop × (Set M.X → Set M.X → Set ℕ) :=
+  (IsErgodicNonProbability M, Chapter01.returnTimes M)
 
 /-- Source: Theorem 2.1.3, Chapter 2, Section 1. -/
 theorem ergodicEquivalentCharacterizations (M : System.{u})
