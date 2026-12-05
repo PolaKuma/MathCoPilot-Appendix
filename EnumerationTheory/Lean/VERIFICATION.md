@@ -22,7 +22,7 @@ lake build DG:docs
 ## Proof status by chapter
 
 The axiom audit checks theorem declarations in the public section modules. It
-checks 900 declarations. Of these, 564 require only standard axioms, 322
+checks 902 declarations. Of these, 566 require only standard axioms, 322
 depend on `sorryAx`, one depends on the Chapter 2 literature axiom, and 13
 depend on the Chapter 4 literature axiom. The direct `sorry` counts below also
 include placeholders outside those theorem declarations.

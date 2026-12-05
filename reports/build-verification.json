@@ -105,8 +105,8 @@
     "AxiomAudit": {
       "result": "passed",
       "command": "lake env lean EnumerationTheory/Lean/Tests/General/AxiomAudit.lean",
-      "theorems_audited": 900,
-      "standard_axioms_only": 564,
+      "theorems_audited": 902,
+      "standard_axioms_only": 566,
       "additional_dependencies": {
         "MathCopilotPrior.bergelsonHostKra_multipleKhintchine": 1,
         "MathCopilotPrior.chapter04_results": 13,
