@@ -112,6 +112,11 @@
         "MathCopilotPrior.chapter04_results": 13,
         "sorryAx": 322
       }
+    },
+    "EnumerationTheory:docs": {
+      "result": "passed",
+      "jobs": 17060,
+      "note": "After generating both libraries, the assembled navigation was checked for Textbook, Chapters 0–9, both foundation trees, and the revised DG and Chapter 3 links."
     }
   }
 }

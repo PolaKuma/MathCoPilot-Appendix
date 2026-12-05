@@ -16,6 +16,7 @@ lake build AuditExp1Exp2 Textbook Chapter02.AllModules
 lake env lean DG/AuditExp1Exp2.lean
 lake env lean EnumerationTheory/Lean/Tests/General/FinalStatementAudit.lean
 lake env lean EnumerationTheory/Lean/Tests/General/AxiomAudit.lean
+lake build EnumerationTheory:docs
 lake build DG:docs
 ```
 
