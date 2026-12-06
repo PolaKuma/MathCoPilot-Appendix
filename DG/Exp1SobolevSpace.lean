@@ -1,4 +1,4 @@
-import Exp1GlobalL2
+import Exp1ProjectionApproximation
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.OpenPos
 
@@ -527,19 +527,5 @@ def theorem1AsStated (K : ℕ) (a ρ : ℝ) : Prop :=
                 (assembleGlobal mesh
                   (fun j x ↦ u x T - (uh.at T ⟨hT.le, le_rfl⟩).1 j x)) ≤
               C * mesh.meshSize ^ (K + 1)
-
-/-- Equation (6) of Exp.1, including the mesh-size-weighted essential
-supremum term. The open-cell representative suffices for both norms. -/
-def projectionEstimate6AsStated (K : ℕ) (ρ : ℝ) : Prop :=
-  1 ≤ ρ →
-    ∀ w : ℝ → ℝ, ContDiffOn ℝ ⊤ w (Set.Icc 0 1) →
-      ∃ C : ℝ, 0 ≤ C ∧
-        ∀ {N : ℕ} (mesh : PeriodicMesh N), IsQuasiUniform ρ mesh →
-          ∀ projection : DGField N,
-            IsLocalGaussRadauProjection K mesh w projection →
-            let error := assembleGlobal mesh (fun j x ↦ w x - projection j x)
-            let μ := volume.restrict (Exp2.referenceCell : Set ℝ)
-            eLpNorm error 2 μ + ENNReal.ofReal mesh.meshSize * eLpNorm error ⊤ μ ≤
-              ENNReal.ofReal (C * mesh.meshSize ^ (K + 1))
 
 end Exp1

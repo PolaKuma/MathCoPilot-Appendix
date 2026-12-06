@@ -63,6 +63,7 @@ lean_lib DG where
     `Exp1GlobalL2,
     `Exp1Norm,
     `Exp1Projection,
+    `Exp1ProjectionApproximation,
     `Exp1SobolevSpace,
     `Exp2,
     `Exp2AffineMeasure,

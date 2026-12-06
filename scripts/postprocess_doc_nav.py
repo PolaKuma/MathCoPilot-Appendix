@@ -45,6 +45,10 @@ DG_HEADER = (
     "DG-1 — Verified fixed-time estimate"
     "</a></div>"
     '<div class="nav_link">'
+    '<a href="./Exp1ProjectionApproximation.html#Exp1.projectionEstimate6">'
+    "DG-1 — Projection estimate (6)"
+    "</a></div>"
+    '<div class="nav_link">'
     '<a href="./Exp2StandardSobolev.html#Exp2.standard_main_theorem">'
     "DG-2 — Gauss–Radau approximation"
     "</a></div>"

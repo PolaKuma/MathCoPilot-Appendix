@@ -4,6 +4,8 @@ import Exp2SourceStatements
 #check Exp1.theorem1AsStated
 #check Exp1.projectionEstimate6AsStated
 
+#print axioms Exp1.projectionEstimate6
+#print axioms Exp1.upwindSpatialForm_sum_eq_jump_sq
 #print axioms Exp1.main_theorem
 #print axioms Exp2.main_theorem
 #print axioms Exp1.global_main_theorem

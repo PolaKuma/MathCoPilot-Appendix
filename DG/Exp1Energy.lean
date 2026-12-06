@@ -275,9 +275,12 @@ def upwindSpatialForm (a : ℝ) {N : ℕ} (mesh : PeriodicMesh N)
     - a * v (mesh.previous j) (cellRight mesh (mesh.previous j)) *
         v j (cellLeft mesh j)
 
-lemma upwindSpatialForm_sum_nonneg {K N : ℕ} (a : ℝ) (ha : 0 ≤ a)
+/-- The spatial part of equation (10) of Exp.1, including the periodic interface. -/
+theorem upwindSpatialForm_sum_eq_jump_sq {K N : ℕ} (a : ℝ)
     (mesh : PeriodicMesh N) (v : DGField N) (hv : IsDGField K mesh v) :
-    0 ≤ ∑ j : Fin N, upwindSpatialForm a mesh v j := by
+    (∑ j : Fin N, upwindSpatialForm a mesh v j) =
+      ∑ j : Fin N, a / 2 *
+        (v (mesh.previous j) (cellRight mesh (mesh.previous j)) - v j (cellLeft mesh j)) ^ 2 := by
   let R : Fin N → ℝ := fun j ↦ v j (cellRight mesh j)
   let L : Fin N → ℝ := fun j ↦ v j (cellLeft mesh j)
   have hcell : ∀ j : Fin N,
@@ -303,26 +306,29 @@ lemma upwindSpatialForm_sum_nonneg {K N : ℕ} (a : ℝ) (ha : 0 ≤ a)
         ∑ j : Fin N, a / 2 * (R j) ^ 2 := by
     exact mesh.previous_bijective.sum_comp
       (fun j ↦ a / 2 * (R j) ^ 2)
-  have heq :
-      (∑ j : Fin N, upwindSpatialForm a mesh v j) =
-        ∑ j : Fin N, a / 2 * (R (mesh.previous j) - L j) ^ 2 := by
-    rw [Finset.sum_congr rfl (fun j hj ↦ hcell j)]
-    calc
-      (∑ x, (a / 2 * R x ^ 2 + a / 2 * L x ^ 2 -
-          a * R (mesh.previous x) * L x)) =
-          (∑ x, a / 2 * R x ^ 2) + (∑ x, a / 2 * L x ^ 2) -
-            ∑ x, a * R (mesh.previous x) * L x := by
-              simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib]
-      _ = (∑ x, a / 2 * R (mesh.previous x) ^ 2) +
-            (∑ x, a / 2 * L x ^ 2) -
-              ∑ x, a * R (mesh.previous x) * L x := by rw [hperm]
-      _ = ∑ j, a / 2 * (R (mesh.previous j) - L j) ^ 2 := by
-        rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-        apply Finset.sum_congr rfl
-        intro j hj
-        ring
-  rw [heq]
-  exact Finset.sum_nonneg fun j hj ↦ mul_nonneg (div_nonneg ha (by norm_num)) (sq_nonneg _)
+  show (∑ j : Fin N, upwindSpatialForm a mesh v j) =
+        ∑ j : Fin N, a / 2 * (R (mesh.previous j) - L j) ^ 2
+  rw [Finset.sum_congr rfl (fun j hj ↦ hcell j)]
+  calc
+    (∑ x, (a / 2 * R x ^ 2 + a / 2 * L x ^ 2 -
+        a * R (mesh.previous x) * L x)) =
+        (∑ x, a / 2 * R x ^ 2) + (∑ x, a / 2 * L x ^ 2) -
+          ∑ x, a * R (mesh.previous x) * L x := by
+            simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    _ = (∑ x, a / 2 * R (mesh.previous x) ^ 2) +
+          (∑ x, a / 2 * L x ^ 2) -
+            ∑ x, a * R (mesh.previous x) * L x := by rw [hperm]
+    _ = ∑ j, a / 2 * (R (mesh.previous j) - L j) ^ 2 := by
+      rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+
+lemma upwindSpatialForm_sum_nonneg {K N : ℕ} (a : ℝ) (ha : 0 ≤ a)
+    (mesh : PeriodicMesh N) (v : DGField N) (hv : IsDGField K mesh v) :
+    0 ≤ ∑ j : Fin N, upwindSpatialForm a mesh v j := by
+  rw [upwindSpatialForm_sum_eq_jump_sq a mesh v hv]
+  exact Finset.sum_nonneg fun j _ ↦ mul_nonneg (div_nonneg ha (by norm_num)) (sq_nonneg _)
 
 /-- The exact smooth periodic PDE solution satisfies the semidiscrete DG equation for every
 broken polynomial test function.  This is the derived consistency statement used in (9). -/
@@ -613,7 +619,7 @@ theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
             Cξ * mesh.meshSize ^ (K + 1) := by
   obtain ⟨Cηt, hCηt, hηt⟩ :=
     gaussRadau_timeDerivative_error_bound K hρ solution
-  refine ⟨Cηt * Real.sqrt (Real.exp T),
+  refine ⟨Cηt * Real.sqrt (Real.exp T - 1),
     mul_nonneg hCηt (Real.sqrt_nonneg _), ?_⟩
   intro N mesh hmesh uh huh hinit projection
   obtain ⟨uht, huhRegularity, hscheme⟩ := huh
@@ -827,11 +833,7 @@ theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
       linarith) T ⟨hT.le, le_rfl⟩
   have hQT : Q T ≤ B ^ 2 * (Real.exp T - 1) := by
     simpa [gronwallBound] using hgronwall
-  have hQTexp : Q T ≤ B ^ 2 * Real.exp T := by
-    calc
-      Q T ≤ B ^ 2 * (Real.exp T - 1) := hQT
-      _ ≤ B ^ 2 * Real.exp T := by nlinarith [sq_nonneg B]
-  have hsqrt := Real.sqrt_le_sqrt hQTexp
+  have hsqrt := Real.sqrt_le_sqrt hQT
   calc
     brokenL2Norm mesh
         (fun j x ↦ projection.value T j x - uh T j x) =
@@ -840,11 +842,11 @@ theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
           (fun j x ↦ projection.value T j x - uh T j x) := Real.sqrt_nonneg _
       dsimp only [Q, ξ]
       rw [Real.sqrt_sq_eq_abs, abs_of_nonneg hnormNonneg]
-    _ ≤ Real.sqrt (B ^ 2 * Real.exp T) := hsqrt
-    _ = B * Real.sqrt (Real.exp T) := by
+    _ ≤ Real.sqrt (B ^ 2 * (Real.exp T - 1)) := hsqrt
+    _ = B * Real.sqrt (Real.exp T - 1) := by
       rw [Real.sqrt_mul (sq_nonneg B), Real.sqrt_sq_eq_abs,
         abs_of_nonneg hB]
-    _ = (Cηt * Real.sqrt (Real.exp T)) * mesh.meshSize ^ (K + 1) := by
+    _ = (Cηt * Real.sqrt (Real.exp T - 1)) * mesh.meshSize ^ (K + 1) := by
       dsimp only [B]
       ring
 

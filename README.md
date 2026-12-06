@@ -97,6 +97,8 @@ lake build EnumerationTheory:docs DG:docs
   [`Exp1.theorem1AsStated`](DG/Exp1SobolevSpace.lean). The proved version
   fixes the time horizon in
   [`Exp1.sobolev_global_main_theorem_DGSpace`](DG/Exp1SobolevSpace.lean).
+  The full projection estimate (6) is proved in
+  [`Exp1.projectionEstimate6`](DG/Exp1ProjectionApproximation.lean).
 - DG-2 proves the reference and physical cell estimates in
   [`Exp2.standard_main_theorem`](DG/Exp2StandardSobolev.lean).
 - Chapters 2 and 4 use the documented literature axioms. The correct

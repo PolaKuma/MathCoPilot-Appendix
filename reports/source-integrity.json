@@ -2,18 +2,18 @@
   "schema_version": 1,
   "generated_on": "2026-12-06",
   "algorithm": "SHA-256 over each file; aggregate over sorted '<hash>  <path>\\n' records",
-  "aggregate_sha256": "fa33b78c8c355bd4b8524990d817370ed31bf7620697817fe0558bae834b29e3",
+  "aggregate_sha256": "df92268c800908b66878e709be4d76f831b956fa188d0916f85c822cc95367eb",
   "totals": {
-    "files": 518,
-    "physical_lines": 163381,
-    "nonblank_lines": 152667,
-    "bytes": 6852186
+    "files": 519,
+    "physical_lines": 163700,
+    "nonblank_lines": 152977,
+    "bytes": 6867682
   },
   "scopes": {
     "DG": {
-      "files": 24,
-      "physical_lines": 8026,
-      "nonblank_lines": 7581
+      "files": 25,
+      "physical_lines": 8345,
+      "nonblank_lines": 7891
     },
     "EnumerationTheory": {
       "files": 494,
@@ -24,10 +24,10 @@
   "files": [
     {
       "path": "DG/AuditExp1Exp2.lean",
-      "sha256": "7da0f93c901e2b284e024905d997aa1fae4a556d8d594ec395ac1ed31cec1acc",
-      "bytes": 594,
-      "physical_lines": 16,
-      "nonblank_lines": 14
+      "sha256": "34e89b9032402bd55d6fd3405ac2ee9d2d05e206bb99a8e873c843a855c43b12",
+      "bytes": 685,
+      "physical_lines": 18,
+      "nonblank_lines": 16
     },
     {
       "path": "DG/DGFoundation/IntervalSobolev.lean",
@@ -66,10 +66,10 @@
     },
     {
       "path": "DG/Exp1Energy.lean",
-      "sha256": "b77ffbfad43c1011b48bf1d9285f1d5907b4986d5eef7b111d437a2700136f70",
-      "bytes": 39388,
-      "physical_lines": 851,
-      "nonblank_lines": 831
+      "sha256": "e57600d8de234f7ed05521679539cf5b0a4d02be67ad40513a6ee40363d5ffd8",
+      "bytes": 39631,
+      "physical_lines": 853,
+      "nonblank_lines": 832
     },
     {
       "path": "DG/Exp1GlobalL2.lean",
@@ -93,11 +93,18 @@
       "nonblank_lines": 1215
     },
     {
+      "path": "DG/Exp1ProjectionApproximation.lean",
+      "sha256": "a72f5275d3e2f239a101202f65810a3deb2c4e3375f32cee98ee36f38ced9b30",
+      "bytes": 15936,
+      "physical_lines": 329,
+      "nonblank_lines": 320
+    },
+    {
       "path": "DG/Exp1SobolevSpace.lean",
-      "sha256": "c24245e00dc46b376a5094763f0e1ad42b78f69b6c331797c8c81c65b4c36f5c",
-      "bytes": 23666,
-      "physical_lines": 545,
-      "nonblank_lines": 510
+      "sha256": "72dcbe524827e5b945790c79f46d00bd7f8eaec69254bc5bf3c3bf666b19fb45",
+      "bytes": 22892,
+      "physical_lines": 531,
+      "nonblank_lines": 497
     },
     {
       "path": "DG/Exp2.lean",

@@ -7,10 +7,10 @@
     "doc_gen4_revision": "a41d5ebebfa77afe737fec8de8ad03fc8b08fdff"
   },
   "source_integrity": {
-    "physical_lines": 163381,
-    "nonblank_lines": 152667,
-    "lean_files": 518,
-    "aggregate_sha256": "fa33b78c8c355bd4b8524990d817370ed31bf7620697817fe0558bae834b29e3"
+    "physical_lines": 163700,
+    "nonblank_lines": 152977,
+    "lean_files": 519,
+    "aggregate_sha256": "df92268c800908b66878e709be4d76f831b956fa188d0916f85c822cc95367eb"
   },
   "targets": {
     "Textbook and DG build": {
@@ -30,13 +30,23 @@
         "Chapter08",
         "Chapter09"
       ],
-      "jobs": 8519,
+      "jobs": 8520,
       "note": "Build warnings include the documented sorry declarations."
     },
     "AuditExp1Exp2": {
       "result": "passed",
       "command": "lake env lean DG/AuditExp1Exp2.lean",
       "printed_axioms": {
+        "Exp1.projectionEstimate6": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Exp1.upwindSpatialForm_sum_eq_jump_sq": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
         "Exp1.main_theorem": [
           "propext",
           "Classical.choice",
@@ -95,8 +105,8 @@
     },
     "DG:docs": {
       "result": "passed",
-      "jobs": 5737,
-      "note": "All three DG documentation navigation links resolve to the intended declarations."
+      "jobs": 5760,
+      "note": "All four curated DG navigation links and the DG-1 jump identity resolve to their declarations."
     },
     "FinalStatementAudit": {
       "result": "passed",
