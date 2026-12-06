@@ -44,7 +44,7 @@ jobs:
           mkdir -p site/docs
           cp -a .lake/build/doc/. site/docs/
           python3 scripts/postprocess_doc_nav.py site/docs/navbar.html \
-            --style site/docs/style.css
+            --index site/docs/index.html --style site/docs/style.css
           cat > site/index.html <<'HTML'
           <!doctype html>
           <html lang="en">

@@ -1,4 +1,4 @@
-import Exp2NormProbe
+import Exp2.Sobolev.L2Norm
 open scoped ENNReal MeasureTheory Topology Interval
 open MeasureTheory Set Filter
 noncomputable section

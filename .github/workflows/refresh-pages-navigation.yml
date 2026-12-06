@@ -38,7 +38,7 @@ jobs:
           mkdir site
           tar -xf downloaded/artifact.tar -C site
           python3 scripts/postprocess_doc_nav.py site/docs/navbar.html \
-            --style site/docs/style.css
+            --index site/docs/index.html --style site/docs/style.css
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

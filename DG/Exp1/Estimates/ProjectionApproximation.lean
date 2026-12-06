@@ -1,5 +1,5 @@
-import Exp1GlobalL2
-import Exp2FiniteCoordinates
+import Exp1.Estimates.GlobalL2
+import Exp2.Projection.FiniteCoordinates
 import Mathlib.Analysis.Calculus.Taylor
 
 open scoped BigOperators ENNReal MeasureTheory

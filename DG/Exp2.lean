@@ -1,4 +1,4 @@
-import Exp2BHProbe
+import Exp2.Projection.BrambleHilbert
 
 open scoped ENNReal MeasureTheory Topology Interval
 open MeasureTheory Set Filter

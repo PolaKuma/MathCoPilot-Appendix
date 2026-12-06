@@ -7,15 +7,16 @@
     "doc_gen4_revision": "a41d5ebebfa77afe737fec8de8ad03fc8b08fdff"
   },
   "source_integrity": {
-    "physical_lines": 163846,
-    "nonblank_lines": 153117,
-    "lean_files": 519,
-    "aggregate_sha256": "40df41e12f1e8abe583914ce0c8d7996208ba42b97a3d60acf92de536c9c066e"
+    "physical_lines": 163847,
+    "nonblank_lines": 153118,
+    "lean_files": 520,
+    "aggregate_sha256": "f04d7bcb3ae497940f0cc5bce59ca9885f63b7adf808ff27ddf5203e70dc5dc4"
   },
   "targets": {
     "Textbook and DG build": {
       "result": "passed",
       "targets": [
+        "DG",
         "AuditExp1Exp2",
         "Textbook",
         "Chapter02.AllModules",
@@ -30,12 +31,12 @@
         "Chapter08",
         "Chapter09"
       ],
-      "jobs": 8520,
+      "jobs": 8522,
       "note": "Build warnings include the documented sorry declarations."
     },
     "AuditExp1Exp2": {
       "result": "passed",
-      "command": "lake env lean DG/AuditExp1Exp2.lean",
+      "command": "lake env lean DG/DGVerification/Axioms.lean",
       "printed_axioms": {
         "Exp1.projectionEstimate6": [
           "propext",
@@ -110,8 +111,8 @@
     },
     "DG:docs": {
       "result": "passed",
-      "jobs": 5760,
-      "note": "All four curated DG navigation links and the DG-1 jump identity resolve to their declarations. The time-integral Gronwall theorem also resolves in the generated DG-1 energy module."
+      "jobs": 5780,
+      "note": "The assembled site resolved 10,587 links across the navigation and index, including all curated DG declarations, and preserved 20 moved module URLs with fragments."
     },
     "FinalStatementAudit": {
       "result": "passed",
@@ -130,7 +131,7 @@
     },
     "EnumerationTheory:docs": {
       "result": "passed",
-      "jobs": 17060,
+      "jobs": 17041,
       "note": "After generating both libraries, the assembled navigation was checked for Textbook, Chapters 0–9, both foundation trees, and the revised DG and Chapter 3 links."
     }
   }

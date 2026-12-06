@@ -1,4 +1,4 @@
-import Exp2Core
+import Exp2.Projection.Moments
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Function.AbsolutelyContinuous

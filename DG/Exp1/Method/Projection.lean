@@ -1,4 +1,4 @@
-import Exp1Norm
+import Exp1.Method.Norm
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ParametricIntegral
 

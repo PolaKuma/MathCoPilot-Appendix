@@ -1,4 +1,4 @@
-import Exp2TraceBoundProbe
+import Exp2.Sobolev.TraceBound
 import Mathlib.LinearAlgebra.Dual.Basis
 
 open scoped ENNReal MeasureTheory Topology Interval

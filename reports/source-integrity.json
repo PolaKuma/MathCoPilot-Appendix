@@ -2,18 +2,18 @@
   "schema_version": 1,
   "generated_on": "2026-12-06",
   "algorithm": "SHA-256 over each file; aggregate over sorted '<hash>  <path>\\n' records",
-  "aggregate_sha256": "40df41e12f1e8abe583914ce0c8d7996208ba42b97a3d60acf92de536c9c066e",
+  "aggregate_sha256": "f04d7bcb3ae497940f0cc5bce59ca9885f63b7adf808ff27ddf5203e70dc5dc4",
   "totals": {
-    "files": 519,
-    "physical_lines": 163846,
-    "nonblank_lines": 153117,
-    "bytes": 6876827
+    "files": 520,
+    "physical_lines": 163847,
+    "nonblank_lines": 153118,
+    "bytes": 6877081
   },
   "scopes": {
     "DG": {
-      "files": 25,
-      "physical_lines": 8491,
-      "nonblank_lines": 8031
+      "files": 26,
+      "physical_lines": 8492,
+      "nonblank_lines": 8032
     },
     "EnumerationTheory": {
       "files": 494,
@@ -24,10 +24,10 @@
   "files": [
     {
       "path": "DG/AuditExp1Exp2.lean",
-      "sha256": "b5f9b57f1e1eeaa57bda568315eac51fd43c05abb9a9b0decd1115f72ecd015d",
-      "bytes": 728,
-      "physical_lines": 19,
-      "nonblank_lines": 17
+      "sha256": "0e190a03edf782342e24fbf9fa54cd8bb0d18fbd23539a3291f3e60e0b8393a7",
+      "bytes": 29,
+      "physical_lines": 1,
+      "nonblank_lines": 1
     },
     {
       "path": "DG/DGFoundation/IntervalSobolev.lean",
@@ -44,158 +44,165 @@
       "nonblank_lines": 36
     },
     {
+      "path": "DG/DGVerification/Axioms.lean",
+      "sha256": "7c7073f6c1e5d2a4395a6b3554c49517b494c41c393d250480bff04bf88aab67",
+      "bytes": 751,
+      "physical_lines": 19,
+      "nonblank_lines": 17
+    },
+    {
       "path": "DG/Exp1.lean",
-      "sha256": "69f17fe4378be306f162d47d137c8092ba1bc901587119af44dfdeba8aef7f22",
-      "bytes": 2917,
+      "sha256": "41ec06c1f6085d439f807cc0cc2595aa55b5447d857006b41b7dd2ce86ecd57c",
+      "bytes": 2925,
       "physical_lines": 63,
       "nonblank_lines": 59
     },
     {
-      "path": "DG/Exp1Core.lean",
+      "path": "DG/Exp1/Estimates/GlobalL2.lean",
+      "sha256": "c7995e4ba608185e672fce07d33ae51619007fd0f5bba3dec3e529f94fbb638d",
+      "bytes": 14024,
+      "physical_lines": 342,
+      "nonblank_lines": 322
+    },
+    {
+      "path": "DG/Exp1/Estimates/ProjectionApproximation.lean",
+      "sha256": "1d77ed7354e4fecd91299c56e5bc8a964ac027493b703aa3db614dca19b72a89",
+      "bytes": 15959,
+      "physical_lines": 329,
+      "nonblank_lines": 320
+    },
+    {
+      "path": "DG/Exp1/Estimates/SobolevSpace.lean",
+      "sha256": "ae7fdc52402ee6b7c39fd74a1cbf72e016af8821f5e663e2acac474a283af64d",
+      "bytes": 22903,
+      "physical_lines": 531,
+      "nonblank_lines": 497
+    },
+    {
+      "path": "DG/Exp1/Method/Core.lean",
       "sha256": "31ea501c14e5e7fcb1ba84f59119300fc57aed6a96efc73a642f46256a26caef",
       "bytes": 15805,
       "physical_lines": 335,
       "nonblank_lines": 304
     },
     {
-      "path": "DG/Exp1Differentiation.lean",
-      "sha256": "61fc80f5d714bff592482db5d7249107bb39b5cc4086969e2a89de3c9c06a73b",
-      "bytes": 16113,
+      "path": "DG/Exp1/Method/Differentiation.lean",
+      "sha256": "cb8aa51ce2f6c1813e80d7002d42f1c9e272f00f4dbf655fa4c7310de4a3c8ec",
+      "bytes": 16121,
       "physical_lines": 390,
       "nonblank_lines": 373
     },
     {
-      "path": "DG/Exp1Energy.lean",
-      "sha256": "da38f82c674b235c7b13cbfe14909c94ceef5f23c5fd3336074abd89d8504255",
-      "bytes": 48733,
+      "path": "DG/Exp1/Method/Energy.lean",
+      "sha256": "b5d0b9fff688d603590313c9243ae072227adae275e6913333cbe6a408651205",
+      "bytes": 48741,
       "physical_lines": 998,
       "nonblank_lines": 971
     },
     {
-      "path": "DG/Exp1GlobalL2.lean",
-      "sha256": "fcc0224f1433202695dc4701662dc244f3a1daa470ae89fe0fc54f1c72990074",
-      "bytes": 14017,
-      "physical_lines": 342,
-      "nonblank_lines": 322
-    },
-    {
-      "path": "DG/Exp1Norm.lean",
-      "sha256": "200ae186f12a989e20b3ab2fbe5c3d2db00dbb8dc064efa92791a4a80aa210e0",
-      "bytes": 2655,
+      "path": "DG/Exp1/Method/Norm.lean",
+      "sha256": "55bfbb5595daf989e2dc19e2def3d9d7e29e8acf28a0c3adf66bad594c97fcb6",
+      "bytes": 2663,
       "physical_lines": 69,
       "nonblank_lines": 65
     },
     {
-      "path": "DG/Exp1Projection.lean",
-      "sha256": "ce12a170a1a83965601f04d4bebc1833956abc930c68f5b43831d1f89492827e",
-      "bytes": 62165,
+      "path": "DG/Exp1/Method/Projection.lean",
+      "sha256": "3ecff9a77b7b39a5102a83fc6d99778dc2a1f28b80bc74353ef0bf1c4754feb4",
+      "bytes": 62173,
       "physical_lines": 1258,
       "nonblank_lines": 1215
     },
     {
-      "path": "DG/Exp1ProjectionApproximation.lean",
-      "sha256": "a72f5275d3e2f239a101202f65810a3deb2c4e3375f32cee98ee36f38ced9b30",
-      "bytes": 15936,
-      "physical_lines": 329,
-      "nonblank_lines": 320
-    },
-    {
-      "path": "DG/Exp1SobolevSpace.lean",
-      "sha256": "72dcbe524827e5b945790c79f46d00bd7f8eaec69254bc5bf3c3bf666b19fb45",
-      "bytes": 22892,
-      "physical_lines": 531,
-      "nonblank_lines": 497
-    },
-    {
       "path": "DG/Exp2.lean",
-      "sha256": "4977954280fa631f54473288acc2ec6496f87432a825d100af76dfb8fd40fcfc",
-      "bytes": 18968,
+      "sha256": "9da213a98aee3a4373057a994c2731addecbbbc2c2ad77de5ae640fd481a8c9f",
+      "bytes": 18987,
       "physical_lines": 427,
       "nonblank_lines": 405
     },
     {
-      "path": "DG/Exp2AffineMeasure.lean",
+      "path": "DG/Exp2/Projection/AffineMeasure.lean",
       "sha256": "d2076c9452410d24f6eab829a38635335d7a98d266794a8596d92f5deb05f063",
       "bytes": 6234,
       "physical_lines": 146,
       "nonblank_lines": 138
     },
     {
-      "path": "DG/Exp2BHProbe.lean",
-      "sha256": "4e17634cacb966c2f36a51620ea45def1cfd27430a3952c2ca22052d6b796041",
-      "bytes": 21362,
-      "physical_lines": 492,
-      "nonblank_lines": 466
-    },
-    {
-      "path": "DG/Exp2BoundedProbe.lean",
-      "sha256": "30eb4ac7b3f386d71673d7ca97ec76baa9fa1b601c8bd9e30237ad3831ab3483",
-      "bytes": 9238,
-      "physical_lines": 215,
-      "nonblank_lines": 193
-    },
-    {
-      "path": "DG/Exp2BoundedProof.lean",
-      "sha256": "39261d7d6abc992db310e3c205799a5ebcb3f3e8d20ebdf43e97f56502eb01fa",
-      "bytes": 9787,
-      "physical_lines": 213,
-      "nonblank_lines": 202
-    },
-    {
-      "path": "DG/Exp2Core.lean",
-      "sha256": "91dc9309abc6243ad1ea23325e570ea39db04a798ac3a8aed369b342a29d5e90",
-      "bytes": 24537,
-      "physical_lines": 541,
-      "nonblank_lines": 510
-    },
-    {
-      "path": "DG/Exp2ErrorBound.lean",
-      "sha256": "a30f6ff97ced50f7dd6f5c3081a7aa9900509b61f02e168b8fd2c770ad8afd22",
-      "bytes": 6819,
+      "path": "DG/Exp2/Projection/Boundedness.lean",
+      "sha256": "f5a6da45e79dfa95f42b342d64ded57f7c384a331161ccb50d4014989944e9bd",
+      "bytes": 6831,
       "physical_lines": 143,
       "nonblank_lines": 135
     },
     {
-      "path": "DG/Exp2FiniteCoordinates.lean",
-      "sha256": "ae832709d22c79ce0686431bdf7a38a68c3e45006727445e2d1462af411f8e58",
-      "bytes": 13980,
+      "path": "DG/Exp2/Projection/BrambleHilbert.lean",
+      "sha256": "8966138492801c3430f529287c8188ddb4b4f98d1d67608e082fa2fa5918f1fb",
+      "bytes": 21375,
+      "physical_lines": 492,
+      "nonblank_lines": 466
+    },
+    {
+      "path": "DG/Exp2/Projection/FiniteCoordinates.lean",
+      "sha256": "3f91c64fc87edb616e5bbcf533e1f6066f3bd35c21bea66a5d3669593c41f5b2",
+      "bytes": 13984,
       "physical_lines": 298,
       "nonblank_lines": 278
     },
     {
-      "path": "DG/Exp2NormProbe.lean",
-      "sha256": "091ef8de20c66ec73812f78ad9fa8c686d4303856c1aed59b62f6d43615f06a5",
-      "bytes": 5724,
-      "physical_lines": 129,
-      "nonblank_lines": 116
+      "path": "DG/Exp2/Projection/Moments.lean",
+      "sha256": "ab9997180d21ed44863219b5d3010186aa5a59843ff195465b413c642a3f57ab",
+      "bytes": 24549,
+      "physical_lines": 541,
+      "nonblank_lines": 510
     },
     {
-      "path": "DG/Exp2SourceStatements.lean",
-      "sha256": "f68003f27f141e7c9d4f2d875124f5351a4a656fee4969c73241097593d98343",
-      "bytes": 5446,
+      "path": "DG/Exp2/Projection/SourceStatements.lean",
+      "sha256": "bb5ca2ef77ee0c4ac2174db409bbcbce6b9408d3680ab96bc81cb554eaeb8d88",
+      "bytes": 5453,
       "physical_lines": 107,
       "nonblank_lines": 97
     },
     {
-      "path": "DG/Exp2StandardSobolev.lean",
+      "path": "DG/Exp2/Sobolev/L2Norm.lean",
+      "sha256": "f55485b510222aa7cc2b5e4da47a17875beeaccc7903e52f709020c16012efd3",
+      "bytes": 5741,
+      "physical_lines": 129,
+      "nonblank_lines": 116
+    },
+    {
+      "path": "DG/Exp2/Sobolev/StandardSpace.lean",
       "sha256": "b8ac3e3bca9f8e083a1cf35a1d51b0fa19fcb3e87bf4b74573488f265bf9564e",
       "bytes": 21606,
       "physical_lines": 476,
       "nonblank_lines": 443
     },
     {
-      "path": "DG/Exp2Trace.lean",
-      "sha256": "1c76888024b13c5ab6e232c31ccbb1109f742490fe6e85801e01667899c56c62",
-      "bytes": 14001,
-      "physical_lines": 297,
-      "nonblank_lines": 286
+      "path": "DG/Exp2/Sobolev/TestPrimitive.lean",
+      "sha256": "eed946bdbc75124cd1f192657c22ad5fa35175a6c43f6194a1fd54a923d8e2ef",
+      "bytes": 9793,
+      "physical_lines": 213,
+      "nonblank_lines": 202
     },
     {
-      "path": "DG/Exp2TraceBoundProbe.lean",
-      "sha256": "77edcb22ddc044da8cf9308e6a904bc80c75f88d10603ea08e4e1fdc7a79e3e8",
-      "bytes": 8959,
+      "path": "DG/Exp2/Sobolev/TraceBound.lean",
+      "sha256": "0a7e1acd2e6081936c344b4b16bbd415efb89154f085f70140a55e5d2dfdeebc",
+      "bytes": 8965,
       "physical_lines": 185,
       "nonblank_lines": 175
+    },
+    {
+      "path": "DG/Exp2/Sobolev/TraceBump.lean",
+      "sha256": "8636e4bfa6e16eb41849483f0f92194285515a312257c6f0c081fa2ed16f03a3",
+      "bytes": 9253,
+      "physical_lines": 215,
+      "nonblank_lines": 193
+    },
+    {
+      "path": "DG/Exp2/Sobolev/WeakPrimitive.lean",
+      "sha256": "67efd6cb25087f8e0022bda8656bf21c3b7394ac850bc152c778233476f83acb",
+      "bytes": 14011,
+      "physical_lines": 297,
+      "nonblank_lines": 286
     },
     {
       "path": "EnumerationTheory/Lean/Chapter00.lean",

@@ -1,4 +1,4 @@
-import Exp2BoundedProbe
+import Exp2.Sobolev.TraceBump
 
 open scoped ENNReal MeasureTheory Topology Interval
 open MeasureTheory Set Filter

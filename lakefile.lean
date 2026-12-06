@@ -52,30 +52,13 @@ lean_lib EnumerationTheory where
 @[default_target]
 lean_lib DG where
   srcDir := "DG"
-  roots := #[
-    `AuditExp1Exp2,
-    `DGFoundation.IntervalSobolev,
-    `DGFoundation.Polynomial,
+  roots := #[`Exp1, `Exp2, `AuditExp1Exp2]
+  globs := #[
     `Exp1,
-    `Exp1Core,
-    `Exp1Differentiation,
-    `Exp1Energy,
-    `Exp1GlobalL2,
-    `Exp1Norm,
-    `Exp1Projection,
-    `Exp1ProjectionApproximation,
-    `Exp1SobolevSpace,
     `Exp2,
-    `Exp2AffineMeasure,
-    `Exp2BHProbe,
-    `Exp2BoundedProbe,
-    `Exp2BoundedProof,
-    `Exp2Core,
-    `Exp2ErrorBound,
-    `Exp2FiniteCoordinates,
-    `Exp2NormProbe,
-    `Exp2StandardSobolev,
-    `Exp2SourceStatements,
-    `Exp2Trace,
-    `Exp2TraceBoundProbe
+    `AuditExp1Exp2,
+    .submodules `Exp1,
+    .submodules `Exp2,
+    .submodules `DGFoundation,
+    .submodules `DGVerification
   ]

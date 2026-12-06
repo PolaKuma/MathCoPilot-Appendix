@@ -1,4 +1,4 @@
-import Exp2Trace
+import Exp2.Sobolev.WeakPrimitive
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 
 open scoped ENNReal MeasureTheory Topology Interval

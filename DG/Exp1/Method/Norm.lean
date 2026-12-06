@@ -1,4 +1,4 @@
-import Exp1Core
+import Exp1.Method.Core
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 open scoped ENNReal MeasureTheory Topology Interval BigOperators

@@ -1,5 +1,5 @@
 import Exp1
-import Exp2StandardSobolev
+import Exp2.Sobolev.StandardSpace
 
 open scoped ENNReal MeasureTheory Topology BigOperators
 open MeasureTheory Set Filter

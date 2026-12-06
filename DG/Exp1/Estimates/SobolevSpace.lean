@@ -1,4 +1,4 @@
-import Exp1ProjectionApproximation
+import Exp1.Estimates.ProjectionApproximation
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.OpenPos
 

@@ -1,4 +1,4 @@
-import Exp2BoundedProof
+import Exp2.Sobolev.TestPrimitive
 
 open scoped ENNReal MeasureTheory Topology Interval
 open MeasureTheory Set Filter

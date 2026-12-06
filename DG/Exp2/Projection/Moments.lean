@@ -2,7 +2,7 @@ import DGFoundation.Polynomial
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.RingTheory.Polynomial.Basic
-import Exp2AffineMeasure
+import Exp2.Projection.AffineMeasure
 
 open scoped ENNReal MeasureTheory Topology
 open MeasureTheory Set Filter

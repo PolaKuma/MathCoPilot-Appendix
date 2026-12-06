@@ -1,4 +1,4 @@
-import Exp2FiniteCoordinates
+import Exp2.Projection.FiniteCoordinates
 
 open scoped ENNReal MeasureTheory Topology Interval
 open MeasureTheory Set Filter

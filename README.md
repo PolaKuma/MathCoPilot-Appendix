@@ -52,8 +52,11 @@ python3 scripts/source_integrity.py
 ## Repository layout
 
 ```text
-DG/                           Two DG theorem developments
-DG/DGFoundation/              Interval, Sobolev, and polynomial foundations
+DG/                           DG public entry points and module guide
+DG/Exp1/                      Upwind method and error estimates
+DG/Exp2/                      Gauss–Radau projection and Sobolev estimates
+DG/DGFoundation/              Shared interval, Sobolev, and polynomial definitions
+DG/DGVerification/            Axiom checks for both experiments
 EnumerationTheory/Lean/       Chapter 0--9 formalization source tree
 EnumerationTheory/Lean/TextbookFoundation/  Shared dynamics definitions
 EnumerationTheory/share/Lean/ Explicit shared formalization boundaries
@@ -61,6 +64,8 @@ EnumerationTheory/Documents/  Source alignment and staging notes
 reports/                      Source index, integrity manifest, and build results
 scripts/                      Reproducibility utilities
 ```
+
+See the [DG module guide](DG/README.md) for the experiment entry points.
 
 `Textbook.lean` imports the Chapter 0–9 sections of *Ergodic Theory and Its
 Applications*. The foundations follow the dependency direction used by
@@ -82,7 +87,7 @@ uses a legacy code page.
 The DG audit entry prints the axioms of the public theorems:
 
 ```bash
-lake env lean DG/AuditExp1Exp2.lean
+lake env lean DG/DGVerification/Axioms.lean
 ```
 
 Generate the documentation for both libraries with:
@@ -94,13 +99,13 @@ lake build EnumerationTheory:docs DG:docs
 ## Verification status
 
 - DG-1 records the printed quantifiers in
-  [`Exp1.theorem1AsStated`](DG/Exp1SobolevSpace.lean). The proved version
+  [`Exp1.theorem1AsStated`](DG/Exp1/Estimates/SobolevSpace.lean). The proved version
   fixes the time horizon in
-  [`Exp1.sobolev_global_main_theorem_DGSpace`](DG/Exp1SobolevSpace.lean).
+  [`Exp1.sobolev_global_main_theorem_DGSpace`](DG/Exp1/Estimates/SobolevSpace.lean).
   The full projection estimate (6) is proved in
-  [`Exp1.projectionEstimate6`](DG/Exp1ProjectionApproximation.lean).
+  [`Exp1.projectionEstimate6`](DG/Exp1/Estimates/ProjectionApproximation.lean).
 - DG-2 proves the reference and physical cell estimates in
-  [`Exp2.standard_main_theorem`](DG/Exp2StandardSobolev.lean).
+  [`Exp2.standard_main_theorem`](DG/Exp2/Sobolev/StandardSpace.lean).
 - Chapters 2 and 4 use the documented literature axioms. The correct
   Hausdorff-dimension statement in Chapter 3 is open. Chapters 5–9 retain the
   prior proof placeholders.

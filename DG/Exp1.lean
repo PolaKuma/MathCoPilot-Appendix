@@ -1,4 +1,4 @@
-import Exp1Energy
+import Exp1.Method.Energy
 
 open scoped ENNReal MeasureTheory Topology Interval BigOperators
 open MeasureTheory Set Filter

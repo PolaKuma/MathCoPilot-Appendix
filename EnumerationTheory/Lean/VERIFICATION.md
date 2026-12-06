@@ -13,7 +13,7 @@ The checks used the pinned Mathlib cache and these commands:
 ```bash
 python3 scripts/source_integrity.py
 lake build AuditExp1Exp2 Textbook Chapter02.AllModules
-lake env lean DG/AuditExp1Exp2.lean
+lake env lean DG/DGVerification/Axioms.lean
 lake env lean EnumerationTheory/Lean/Tests/General/FinalStatementAudit.lean
 lake env lean EnumerationTheory/Lean/Tests/General/AxiomAudit.lean
 lake build EnumerationTheory:docs

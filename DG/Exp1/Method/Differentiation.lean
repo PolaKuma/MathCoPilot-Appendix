@@ -1,4 +1,4 @@
-import Exp1Projection
+import Exp1.Method.Projection
 
 open scoped ENNReal MeasureTheory Topology Interval BigOperators
 open MeasureTheory Set Filter

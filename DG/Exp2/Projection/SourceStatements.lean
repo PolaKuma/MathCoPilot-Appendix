@@ -1,4 +1,4 @@
-import Exp2StandardSobolev
+import Exp2.Sobolev.StandardSpace
 
 /-! The moment and trace conditions of the reference and physical Gauss–Radau projections. -/
 

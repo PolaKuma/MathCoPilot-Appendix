@@ -1,4 +1,4 @@
-import Exp1Differentiation
+import Exp1.Method.Differentiation
 
 open scoped ENNReal MeasureTheory Topology Interval BigOperators
 open MeasureTheory Set Filter
