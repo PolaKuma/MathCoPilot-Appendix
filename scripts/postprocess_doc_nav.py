@@ -108,7 +108,7 @@ def organise_navbar(navbar: Path) -> None:
     entries = {}
     old_dg = []
     for child in children:
-        if 'id="mathcopilot-dg"' in child:
+        if 'id="mathcopilot-dg"' in child or "<summary>DG</summary>" in child:
             old_dg.append(child)
             continue
         path = MODULE_PATH.search(child)
