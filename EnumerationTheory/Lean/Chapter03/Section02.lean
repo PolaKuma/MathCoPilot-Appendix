@@ -61,12 +61,12 @@ For almost every `x = [a₁, a₂, …]`, the frequency of the digit `j` is
 `(2 log(1+j) - log j - log(2+j)) / log 2`.
 -/
 theorem almostEveryDigitFrequencyFormula (j : ℕ) (hj : 0 < j) :
-    AlmostEveryOnUnitInterval fun x : ℝ =>
+    AlmostEveryLebesgueOnUnitInterval fun x : ℝ =>
       Tendsto
         (fun n : ℕ => digitFrequency (gaussPartialQuotients x) j (n + 1)) atTop
         (nhds ((2 * Real.log (1 + (j : ℝ)) - Real.log (j : ℝ) -
           Real.log (2 + (j : ℝ))) / Real.log 2)) := by
-  exact digitFrequency_formula_ae j hj
+  exact (digitFrequency_formula_ae j hj).lebesgue
 
 /--
 Source: Theorem 3.2.5, Chapter 3, Section 2.
@@ -74,12 +74,12 @@ For almost every continued fraction, the geometric mean of the partial quotients
 tends to Khinchin's constant.
 -/
 theorem almostEveryGeometricMeanPartialQuotients :
-    AlmostEveryOnUnitInterval fun x : ℝ =>
+    AlmostEveryLebesgueOnUnitInterval fun x : ℝ =>
       Tendsto
         (fun n : ℕ => geometricMeanPartialQuotients
           (gaussPartialQuotients x) (n + 1)) atTop
         (nhds khinchinConstant) := by
-  exact geometricMean_formula_ae
+  exact (geometricMean_formula_ae).lebesgue
 
 /--
 Source: Theorem 3.2.5, Chapter 3, Section 2.
@@ -87,26 +87,26 @@ For almost every continued fraction, the arithmetic mean of the partial
 quotients diverges to infinity.
 -/
 theorem almostEveryArithmeticMeanPartialQuotientsDiverges :
-    AlmostEveryOnUnitInterval fun x : ℝ =>
+    AlmostEveryLebesgueOnUnitInterval fun x : ℝ =>
       Tendsto
         (fun n : ℕ => ((n + 1 : ℕ) : ℝ)⁻¹ *
           (Finset.range (n + 1)).sum
             (fun k => ((gaussPartialQuotients x).tail k : ℝ)))
         atTop atTop := by
-  exact arithmeticMeanPartialQuotients_diverges_ae
+  exact (arithmeticMeanPartialQuotients_diverges_ae).lebesgue
 
 /--
 Source: Theorem 3.2.5, Chapter 3, Section 2.
 For almost every `x`, `(1/n) log qₙ(x)` tends to `π²/(12 log 2)`.
 -/
 theorem almostEveryConvergentDenominatorGrowth :
-    AlmostEveryOnUnitInterval fun x : ℝ =>
+    AlmostEveryLebesgueOnUnitInterval fun x : ℝ =>
       Tendsto
         (fun n : ℕ => ((n + 1 : ℕ) : ℝ)⁻¹ *
           Real.log
         (convergentDenominator (gaussPartialQuotients x) (n + 1) : ℝ))
         atTop (nhds levyConstant) := by
-  exact convergentDenominator_growth_ae
+  exact (convergentDenominator_growth_ae).lebesgue
 
 /--
 Source: Theorem 3.2.5, Chapter 3, Section 2.
@@ -114,13 +114,13 @@ For almost every `x`, `(1/n) log |x - pₙ(x)/qₙ(x)|` tends to
 `-π²/(6 log 2)`.
 -/
 theorem almostEveryConvergentApproximationErrorExponent :
-    AlmostEveryOnUnitInterval fun x : ℝ =>
+    AlmostEveryLebesgueOnUnitInterval fun x : ℝ =>
       Tendsto
         (fun n : ℕ => ((n + 1 : ℕ) : ℝ)⁻¹ *
           Real.log |x - ((finiteContinuedFraction
             (gaussPartialQuotients x) (n + 1) : ℚ) : ℝ)|)
         atTop (nhds continuedFractionErrorExponent) := by
-  exact convergentApproximationError_exponent_ae
+  exact (convergentApproximationError_exponent_ae).lebesgue
 
 end Section02
 end Chapter03

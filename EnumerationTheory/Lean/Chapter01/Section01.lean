@@ -2,7 +2,8 @@ import Chapter01.Common
 
 noncomputable section
 
-open Classical
+open Classical MeasureTheory
+open scoped ENNReal
 
 namespace Chapter01
 namespace Section01
@@ -29,11 +30,11 @@ Measurable, measure-preserving, and invertible measure-preserving maps between
 probability spaces.
 -/
 def measurableMeasurePreservingAndInvertibleMaps {X : Type u} {Y : Type v}
-    (𝓧 : SetFamily X) (μ : Set X -> ENNReal)
-    (𝓨 : SetFamily Y) (ν : Set Y -> ENNReal) (T : X -> Y) : Prop :=
-  IsMeasurableMap 𝓧 𝓨 T ∧
-    IsMeasurePreservingMap 𝓧 μ 𝓨 ν T ∧
-    IsInvertibleMeasurePreservingMap 𝓧 μ 𝓨 ν T
+    (𝓧 : SetFamily X) (μ : Set X → ENNReal)
+    (𝓨 : SetFamily Y) (ν : Set Y → ENNReal) (T : X → Y) : Prop × Prop × Prop :=
+  (IsMeasurableMap 𝓧 𝓨 T,
+    IsMeasurePreservingMap 𝓧 μ 𝓨 ν T,
+    IsInvertibleMeasurePreservingMap 𝓧 μ 𝓨 ν T)
 
 /--
 Source: Definition 1.1.2, Chapter 1, Section 1.
@@ -49,10 +50,8 @@ Factor, extension, and isomorphism of measure-preserving systems, up to
 invariant full-measure subsets.
 -/
 def factorExtensionAndIsomorphismDefinitions (S₁ : MeasurePreservingSystemData.{u})
-    (S₂ : MeasurePreservingSystemData.{v}) : Prop :=
-  (∃ φ : S₁.X -> S₂.X, IsFactorMap S₁ S₂ φ) ∧
-    (∃ φ : S₂.X -> S₁.X, IsFactorMap S₂ S₁ φ) ∧
-    IsIsomorphicSystems S₁ S₂
+    (S₂ : MeasurePreservingSystemData.{v}) : Prop × Prop :=
+  (∃ φ : S₁.X → S₂.X, IsFactorMap S₁ S₂ φ, IsIsomorphicSystems S₁ S₂)
 
 /--
 Source: Lemma 1.1.4, Chapter 1, Section 1.
@@ -171,6 +170,21 @@ theorem koopmanOperatorDefinitionAndBasicProperties {X : Type u} {Y : Type v}
         simp only [koopman, iterateMap]
         rw [Function.iterate_succ_apply']
 
+/-- Source: Definition 1.1.5, p. 38. Pullback on measurable complex
+functions modulo almost-everywhere equality. -/
+def koopmanL0 (P : ProbabilitySpaceData.{u}) (Q : ProbabilitySpaceData.{v})
+    (T : P.X → Q.X) (hT : IsMeasurePreservingMap P.𝓧 P.μ Q.𝓧 Q.μ T) :
+    MeasureTheory.AEEqFun Q.X ℂ Q.μ → MeasureTheory.AEEqFun P.X ℂ P.μ :=
+  fun f ↦ f.compMeasurePreserving T (measurePreserving_of_isMeasurePreservingMap P Q T hT)
+
+/-- The quotient pullback is represented almost everywhere by composition. -/
+theorem koopmanL0_ae (P : ProbabilitySpaceData.{u}) (Q : ProbabilitySpaceData.{v})
+    (T : P.X → Q.X) (hT : IsMeasurePreservingMap P.𝓧 P.μ Q.𝓧 Q.μ T)
+    (f : MeasureTheory.AEEqFun Q.X ℂ Q.μ) :
+    koopmanL0 P Q T hT f =ᵐ[P.μ] koopman T f :=
+  MeasureTheory.AEEqFun.coeFn_compMeasurePreserving f
+    (measurePreserving_of_isMeasurePreservingMap P Q T hT)
+
 /--
 Source: Lemma 1.1.6, Chapter 1, Section 1.
 For a measure-preserving map, the Koopman pullback preserves integrals.
@@ -197,67 +211,54 @@ theorem koopmanPreservesIntegrals (P : ProbabilitySpaceData.{u})
             exact (MeasureTheory.integral_map hMP.measurable.aemeasurable hfmap).symm
       _ = ∫ y, f y ∂Q.μ := by rw [hMP.map_eq]
 
+/-- Source: Lemma 1.1.6, p. 38. Preservation of the nonnegative
+Lebesgue integral includes the case of infinite integral. -/
+theorem koopmanPreservesNonnegativeIntegrals (P : ProbabilitySpaceData.{u})
+    (Q : ProbabilitySpaceData.{v}) (T : P.X → Q.X)
+    (hT : IsMeasurePreservingMap P.𝓧 P.μ Q.𝓧 Q.μ T)
+    (f : Q.X → ENNReal) (hf : Measurable f) :
+    (∫⁻ x, f (T x) ∂P.μ) = ∫⁻ y, f y ∂Q.μ :=
+  (measurePreserving_of_isMeasurePreservingMap P Q T hT).lintegral_comp hf
+
 /--
 Source: Corollary 1.1.7, Chapter 1, Section 1.
 A measurable self-map preserves the probability measure iff the Koopman
-pullback preserves integrals of all bounded functions.
+pullback preserves integrals of all essentially bounded classes in `L∞`.
 -/
 theorem measurePreservingIffIntegralInvariantForBoundedFunctions
-    (P : ProbabilitySpaceData.{u}) (T : P.X -> P.X)
-    (hT : IsMeasurableMap P.𝓧 P.𝓧 T) :
-    IsMeasurePreservingMap P.𝓧 P.μ P.𝓧 P.μ T ↔ PreservesIntegrals P P T := by
+    (P : ProbabilitySpaceData.{u}) (T : P.X → P.X)
+    (hP : IsProbabilitySpace P) (hT : IsMeasurableMap P.𝓧 P.𝓧 T) :
+    IsMeasurePreservingMap P.𝓧 P.μ P.𝓧 P.μ T ↔
+      ∀ f : P.X → ℂ, MemLp f ⊤ P.μ → P.integral (koopman T f) = P.integral f := by
+  letI : IsProbabilityMeasure P.μ := hP
   constructor
-  · exact koopmanPreservesIntegrals P P T
+  · intro hpres f hf
+    have hMP := measurePreserving_of_isMeasurePreservingMap P P T hpres
+    change (∫ x, f (T x) ∂P.μ) = ∫ x, f x ∂P.μ
+    calc
+      _ = ∫ x, f x ∂Measure.map T P.μ :=
+        (integral_map hMP.measurable.aemeasurable (hMP.map_eq.symm ▸ hf.1)).symm
+      _ = _ := by rw [hMP.map_eq]
   · intro hpres
     refine ⟨hT, ?_⟩
     intro B hB
     have hBmeas : MeasurableSet B := hB
     have hpre : MeasurableSet (T ⁻¹' B) := hT B hB
-    let f : P.X -> ℂ := B.indicator (fun _ => 1)
-    have hf : Measurable f := measurable_const.indicator hBmeas
-    have hcomp : koopman T f = (T ⁻¹' B).indicator (fun _ => 1) := by
+    let f : P.X → ℂ := B.indicator (fun _ ↦ 1)
+    have hf : MemLp f ⊤ P.μ :=
+      memLp_indicator_const ⊤ hBmeas 1 (Or.inr (measure_ne_top _ _))
+    have hcomp : koopman T f = (T ⁻¹' B).indicator (fun _ ↦ 1) := by
       funext x
       simp only [koopman, f, Set.indicator_apply, Set.mem_preimage]
-    have hint := (hpres f hf).1
-    have hfinite : P.μ (T ⁻¹' B) ≠ ⊤ ↔ P.μ B ≠ ⊤ := by
-      have hpreint :
-          MeasureTheory.Integrable
-              ((T ⁻¹' B).indicator (fun _ => (1 : ℂ))) P.μ ↔
-            P.μ (T ⁻¹' B) ≠ ⊤ := by
-        simp [MeasureTheory.integrable_indicator_iff hpre, lt_top_iff_ne_top]
-      have hBint : MeasureTheory.Integrable f P.μ ↔ P.μ B ≠ ⊤ := by
-        dsimp only [f]
-        simp [MeasureTheory.integrable_indicator_iff hBmeas, lt_top_iff_ne_top]
-      rw [← hpreint, ← hBint]
-      simpa only [hcomp] using hint
-    by_cases hBtop : P.μ B = ⊤
-    · have hpretop : P.μ (T ⁻¹' B) = ⊤ := by
-        by_contra hne
-        exact (hfinite.mp hne) hBtop
-      exact hpretop.trans hBtop.symm
-    · have hfint : MeasureTheory.Integrable f P.μ := by
-        have hiff : MeasureTheory.Integrable f P.μ ↔ P.μ B ≠ ⊤ := by
-          dsimp only [f]
-          simp [MeasureTheory.integrable_indicator_iff hBmeas,
-            lt_top_iff_ne_top]
-        exact hiff.mpr hBtop
-      have heq := (hpres f hf).2 hfint
-      unfold ProbabilitySpaceData.integral at heq
-      rw [hcomp] at heq
-      have hleft :
-          ∫ x, (T ⁻¹' B).indicator (fun _ => (1 : ℂ)) x ∂P.μ =
-            ((P.μ (T ⁻¹' B)).toReal : ℂ) := by
-        simpa using
-          (MeasureTheory.integral_indicator_const (μ := P.μ) (1 : ℂ) hpre)
-      have hright :
-          ∫ x, B.indicator (fun _ => (1 : ℂ)) x ∂P.μ =
-            ((P.μ B).toReal : ℂ) := by
-        simpa using
-          (MeasureTheory.integral_indicator_const (μ := P.μ) (1 : ℂ) hBmeas)
-      rw [hleft, hright] at heq
-      have hpretop : P.μ (T ⁻¹' B) ≠ ⊤ := hfinite.mpr hBtop
-      exact (ENNReal.toReal_eq_toReal hpretop hBtop).mp
-        (Complex.ofReal_injective heq)
+    have heq := hpres f hf
+    unfold ProbabilitySpaceData.integral at heq
+    rw [hcomp] at heq
+    change (∫ x, (T ⁻¹' B).indicator (fun _ ↦ (1 : ℂ)) x ∂P.μ) =
+      ∫ x, B.indicator (fun _ ↦ (1 : ℂ)) x ∂P.μ at heq
+    have hcast : ((P.μ (T ⁻¹' B)).toReal : ℂ) = ((P.μ B).toReal : ℂ) := by
+      simpa [integral_indicator_const, hpre, hBmeas] using heq
+    exact (ENNReal.toReal_eq_toReal (measure_ne_top _ _) (measure_ne_top _ _)).mp
+      (Complex.ofReal_injective hcast)
 
 /--
 Source: Theorem 1.1.8, Chapter 1, Section 1.

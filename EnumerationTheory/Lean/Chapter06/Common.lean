@@ -1,4 +1,5 @@
 import Chapter05.Section07
+import Mathlib.MeasureTheory.Constructions.UnitInterval
 
 noncomputable section
 
@@ -343,21 +344,15 @@ def circleHomeomorphismSystem
 def IsPointOrClosedArc (A : Set (AddCircle (1 : ℝ))) : Prop :=
   A.Subsingleton ∨ (IsClosed A ∧ IsConnected A ∧ A ≠ Set.univ)
 
-def unitIntervalGridPoint (m : ℕ) (k : Fin m) : Set.Icc (0 : ℝ) 1 :=
-  ⟨k.val / (m : ℝ), by
-    have hm : 0 < (m : ℝ) := by
-      exact_mod_cast Nat.zero_lt_of_lt k.isLt
-    constructor
-    · exact div_nonneg (by positivity) (le_of_lt hm)
-    · exact (div_le_one hm).2 (by exact_mod_cast Nat.le_of_lt k.isLt)⟩
+def IsEquidistributedInUnitInterval (x : ℕ → Set.Icc (0 : ℝ) 1) : Prop :=
+  ∀ f : Set.Icc (0 : ℝ) 1 → ℂ, Continuous f →
+    Tendsto (fun n : ℕ ↦ if n = 0 then 0 else
+      (n : ℂ)⁻¹ * (Finset.range n).sum (fun k ↦ f (x k)))
+      atTop (nhds (∫ y, f y ∂MeasureTheory.volume))
 
-def IsEquidistributedInUnitInterval (x : ℕ -> Set.Icc (0 : ℝ) 1) : Prop :=
-  ∀ f : Set.Icc (0 : ℝ) 1 -> ℂ, Continuous f -> ∃ I : ℂ,
-    Tendsto (fun n : ℕ => if n = 0 then 0 else
-      (n : ℂ)⁻¹ * (Finset.range n).sum (fun k => f (x k))) atTop (nhds I) ∧
-    Tendsto (fun m : ℕ => if m = 0 then 0 else
-      (m : ℂ)⁻¹ * Finset.univ.sum (fun k : Fin m => f (unitIntervalGridPoint m k)))
-      atTop (nhds I)
+/-- The representative of a real number modulo one in the unit interval. -/
+def unitIntervalFractionalPart (x : ℝ) : Set.Icc (0 : ℝ) 1 :=
+  ⟨Int.fract x, Int.fract_nonneg x, (Int.fract_lt_one x).le⟩
 
 def WeylCriterionSequence (x : ℕ -> ℝ) : Prop :=
   ∀ k : ℤ, k ≠ 0 -> Tendsto (fun n : ℕ => if n = 0 then 0 else (n : ℂ)⁻¹ * (Finset.range n).sum (fun j => Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (x j : ℂ)))) atTop (nhds 0)
@@ -385,6 +380,7 @@ def IsSkewProductUniquelyErgodicCriterion : Prop :=
   ∀ Y : System.{u}, IsUniquelyErgodic Y ->
     ∀ G : Type u, ∀ _ : CommGroup G, ∀ _ : TopologicalSpace G,
     ∀ _ : IsTopologicalGroup G, ∀ _ : CompactSpace G,
+    ∀ _ : TopologicalSpace.MetrizableSpace G,
     ∀ ξ : Y.X -> G, Continuous ξ ->
     ∀ ν : MeasureOn Y.X, IsInvariantMeasure Y ν ->
     ∀ m : MeasureOn G,
@@ -393,6 +389,7 @@ def IsSkewProductUniquelyErgodicCriterion : Prop :=
         m.integral (fun h => f (g * h)) = m.integral f) ->
     ∀ productMeasure : MeasureOn (Y.X × G),
       (∀ A : Set Y.X, ∀ B : Set G,
+        @MeasurableSet Y.X (borel Y.X) A → @MeasurableSet G (borel G) B →
         productMeasure.measure (A ×ˢ B) = ν.measure A * m.measure B) ->
       let X : System.{u} :=
         { X := Y.X × G

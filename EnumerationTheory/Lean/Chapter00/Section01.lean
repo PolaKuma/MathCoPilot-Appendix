@@ -431,11 +431,6 @@ theorem jordanDecompositionTheorem {X : Type u} [MeasurableSpace X]
     exact Prod.ext (congrArg MeasureTheory.JordanDecomposition.posPart hj)
       (congrArg MeasureTheory.JordanDecomposition.negPart hj)
 
-/--
-Source: Theorem 0.1.9, Chapter 0, Section 1.
-A finitely additive measure on a semialgebra has a unique extension to the
-generated algebra; countable additivity is preserved.
--/
 private noncomputable def addContentOfFinitelyAdditive {X : Type u}
     (A : SetFamily X) (μ : Set X → ENNReal)
     (hμ : IsFinitelyAdditiveOn A μ) :
@@ -608,6 +603,9 @@ private theorem supClosure_countablyAdditive {X : Type u}
       intro n
       exact (MeasureTheory.AddContent.supClosure_apply_finpartition hS m (hPS n)).symm
 
+/-- Source: Theorem 0.1.9, p. 3. A finitely additive measure on a semialgebra
+has a unique finitely additive extension to the generated algebra. Countable
+additivity is preserved. -/
 theorem semialgebraMeasureExtendsUniquelyToGeneratedAlgebra {X : Type u}
     (S : SetFamily X) (μ : Set X -> ENNReal) :
     IsSemiAlgebra S -> IsFinitelyAdditiveOn S μ -> (∀ B ∈ S, μ B < ⊤) ->
@@ -1187,7 +1185,9 @@ theorem monotoneClassTheorem {X : Type u} (A : SetFamily X) :
 /--
 Source: Theorem 0.1.18, Chapter 0, Section 1.
 Daniell-Kolmogorov theorem for consistent finite-dimensional distributions on
-the two-sided full shift over a finite alphabet.
+the two-sided full shift over a finite alphabet. The printed conclusion uses
+the same block law at every starting coordinate, which requires consistency
+under marginalizing the first coordinate as well as the last.
 -/
 theorem daniellKolmogorovTheorem
     (k : ℕ) (p : ℕ -> List (Fin k) -> ℝ) :
@@ -1436,6 +1436,22 @@ def borelSigmaAlgebraAndMeasurableSpaceDefinition (X : Type u) [TopologicalSpace
   (𝓧 = {A : Set X | @MeasurableSet X (borel X) A},
     IsSigmaAlgebraFamily 𝓧)
 
+/-- Source: Definition 0.1.2, p. 1. Binary additivity on an arbitrary family
+containing the empty set, with values in `ℝ ∪ {+∞}`. -/
+def finitelyAdditiveSetFunction {X : Type u} (𝓧 : SetFamily X)
+    (μ : Set X → WithTop ℝ) : Prop :=
+  ∅ ∈ 𝓧 ∧ μ ∅ = 0 ∧
+    ∀ A ∈ 𝓧, ∀ B ∈ 𝓧, A ∪ B ∈ 𝓧 → Disjoint A B → μ (A ∪ B) = μ A + μ B
+
+/-- Source: Definition 0.1.2, p. 1. Countable additivity on an arbitrary family. -/
+def countablyAdditiveSetFunction {X : Type u} (𝓧 : SetFamily X)
+    (μ : Set X → WithTop ℝ) : Prop :=
+  finitelyAdditiveSetFunction 𝓧 μ ∧
+    ∀ A : ℕ → Set X, (∀ n, A n ∈ 𝓧) → Pairwise (fun i j => Disjoint (A i) (A j)) →
+      (⋃ n, A n) ∈ 𝓧 →
+        Filter.Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, μ (A i))
+          Filter.atTop (nhds (μ (⋃ n, A n)))
+
 /--
 Source: Definition 0.1.3, Chapter 0, Section 1.
 A measure is a countably additive map on a measurable space, and a probability
@@ -1462,6 +1478,11 @@ def sigmaFiniteMeasureDefinition {X : Type u} [MeasurableSpace X]
     (μ : MeasureTheory.Measure X) : Prop :=
   ∃ A : ℕ -> Set X, (∀ n, MeasurableSet (A n)) ∧
     (⋃ n, A n) = Set.univ ∧ ∀ n, μ (A n) < ⊤
+
+/-- Source: Definition 0.1.3, p. 2. Signed measures may take the value positive infinity. -/
+def signedMeasureDefinition {X : Type u} (𝓧 : SetFamily X)
+    (μ : Set X → WithTop ℝ) : Prop :=
+  IsSigmaAlgebraFamily 𝓧 ∧ countablyAdditiveSetFunction 𝓧 μ
 
 /--
 Source: Example 0.1.5, Chapter 0, Section 1.

@@ -28,7 +28,7 @@ closed subsets and the infimum over open supersets.
 -/
 theorem regularMeasureInnerOuterValues
     {X : Type u} [PseudoMetricSpace X] (μ : MeasureOn X) (B : Set X) :
-    @MeasurableSet X (borel X) B -> IsRegularMeasure μ ->
+    @MeasurableSet X (borel X) B → IsProbabilityBorelMeasure μ →
       μ.measure B = innerRegularValue μ B ∧
       μ.measure B = outerRegularValue μ B := by
   sorry
@@ -84,9 +84,13 @@ and metrizable, with a compatible metric obtained from a countable dense family
 in `C(X)`.
 -/
 theorem weakStarMeasureSpaceCompactMetrizable
-    {X : Type u} [MetricSpace X] [CompactSpace X] :
+    {X : Type u} [MetricSpace X] [CompactSpace X] [Nonempty X] :
     IsCompact {μ : MeasureOn X | IsProbabilityBorelMeasure μ} ∧
-      ∃ P : MeasureOn X -> MeasureOn X -> ℝ, CompatibleMeasureMetric P := by
+    Nonempty (TopologicalSpace.MetrizableSpace {μ : MeasureOn X // IsProbabilityBorelMeasure μ}) ∧
+    ∃ f : ℕ → BoundedContinuousFunction X ℂ, DenseRange f ∧ (∀ n, f n ≠ 0) ∧
+      CompatibleMeasureMetric (fun μ ν ↦
+        ∑' n : ℕ, ‖μ.integral (f n) - ν.integral (f n)‖ /
+          ((2 : ℝ) ^ (n + 1) * ‖f n‖)) := by
   sorry
 
 /--

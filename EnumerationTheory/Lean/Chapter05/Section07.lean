@@ -255,12 +255,20 @@ where expansiveness need not descend to factors.
 -/
 theorem expansiveFactorNeedNotBeExpansiveRotationCodingExample
     (α : ℝ) (hα : Irrational α) :
+    let admissible (x : ℝ) : Prop := ∀ n : ℤ,
+      fractionalPart (x + (n : ℝ) * α) ≠ 0 ∧ fractionalPart (x + (n : ℝ) * α) ≠ 1 / 2
+    let code (x : ℝ) : SymbolicSequence Bool :=
+      fun n : ℤ ↦ decide (fractionalPart (x + (n : ℝ) * α) < 1 / 2)
     ∃ Λ : System.{0},
-      IsSturmianSystem Λ α ∧
       HasCompatibleExpansiveMetric Λ ∧
-      (∃ π : Λ.X -> (circleRotationTopologicalSystem α).X,
-        IsFactorMap Λ (circleRotationTopologicalSystem α) π) ∧
-      ¬ HasCompatibleExpansiveMetric (circleRotationTopologicalSystem α) := by
+      ¬ HasCompatibleExpansiveMetric (circleRotationTopologicalSystem α) ∧
+      ∃ e : Λ.X → SymbolicSequence Bool, ∃ π : Λ.X → (circleRotationTopologicalSystem α).X,
+        Continuous e ∧ Function.Injective e ∧
+        Set.range e = closure {w | ∃ x : ℝ, admissible x ∧ w = code x} ∧
+        (∀ z, e (Λ.T z) = symbolicShift (e z)) ∧
+        IsFactorMap Λ (circleRotationTopologicalSystem α) π ∧
+        ∀ x : ℝ, admissible x → ∃ z : Λ.X,
+          e z = code x ∧ π z = (x : AddCircle (1 : ℝ)) := by
   sorry
 
 /--

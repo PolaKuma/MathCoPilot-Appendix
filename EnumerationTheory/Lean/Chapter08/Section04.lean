@@ -20,7 +20,11 @@ def disjointMeasurePreservingSystems
 def relativelyDisjointSystemsOverCommonFactor
     (M : MeasurableSystem.{u}) (N : MeasurableSystem.{v}) (Z : MeasurableSystem.{w})
     (π : M.X -> Z.X) (φ : N.X -> Z.X) : Prop :=
-  IsRelativelyDisjointOver M N Z π φ
+  Chapter02.IsErgodic M ∧ Chapter02.IsErgodic N ∧ Chapter02.IsErgodic Z ∧
+    Chapter01.IsFactorMap M Z π ∧ Chapter01.IsFactorMap N Z φ ∧
+    ∃ J : JoiningData M N, IsJoiningOver M N Z π φ J ∧
+      IsRelativelyIndependentJoining M N Z π φ J ∧
+      ∀ J' : JoiningData M N, IsJoiningOver M N Z π φ J' → J' = J
 
 /-- Source: Proposition 8.4.3, Chapter 8, Section 4. -/
 theorem nontrivialSystemsAreNotDisjointFromThemselvesOrFactors

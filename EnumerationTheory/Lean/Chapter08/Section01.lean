@@ -2,7 +2,7 @@ import Chapter08.Common
 
 noncomputable section
 
-open Classical Filter
+open Classical Filter MeasureTheory
 open scoped BigOperators
 
 namespace Chapter08
@@ -20,7 +20,7 @@ def joiningAndSelfJoining (M : MeasurableSystem.{u}) (N : MeasurableSystem.{v})
 theorem joining_basicRemarks
     (M : MeasurableSystem.{u}) (N : MeasurableSystem.{v}) :
     Chapter01.IsMeasurePreservingSystem M -> Chapter01.IsMeasurePreservingSystem N ->
-    (∃ J : JoiningData M N, IsJoining M N J) ∧
+    IsJoining M N ⟨M.μ.prod N.μ⟩ ∧
       ((¬ Chapter02.IsErgodic M ∨ ¬ Chapter02.IsErgodic N) ->
         ErgodicJoinings M N = ∅) := by
   sorry
@@ -62,8 +62,8 @@ theorem ergodicJoinings_areExtremePointsAndNonempty
 /-- Source: Example 8.1.5, Chapter 8, Section 1. -/
 def graphJoiningExample
     (M : MeasurableSystem.{u}) (N : MeasurableSystem.{v})
-    (J : JoiningData M N) : Prop :=
-  IsGraphJoining M N J
+    (φ : M.X → N.X) (J : JoiningData M N) : Prop :=
+  Chapter01.IsFactorMap M N φ ∧ J.measure = Measure.map (fun x ↦ (x, φ x)) M.μ
 
 /-- Source: Example 8.1.6, the `(k+1)`-fold off-diagonal joining. -/
 def offDiagonalJoiningExample
@@ -94,7 +94,8 @@ def minimalSelfJoiningsOfOrder
 def relativelyIndependentJoining
     (M : MeasurableSystem.{u}) (N : MeasurableSystem.{v}) (Z : MeasurableSystem.{w})
     (π : M.X -> Z.X) (φ : N.X -> Z.X) (J : JoiningData M N) : Prop :=
-  IsRelativelyIndependentJoining M N Z π φ J
+  Chapter02.IsErgodic M ∧ Chapter02.IsErgodic N ∧ Chapter02.IsErgodic Z ∧
+    IsRelativelyIndependentJoining M N Z π φ J
 
 /--
 Source: Definition 8.1.8, Chapter 8, Section 1.

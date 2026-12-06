@@ -1,4 +1,5 @@
 import Chapter03.Section01
+import Mathlib.MeasureTheory.Constructions.UnitInterval
 
 noncomputable section
 open Classical Filter MeasureTheory
@@ -7,6 +8,41 @@ namespace Chapter03
 
 def gaussDensityReal (x : ℝ) : ℝ :=
   (Real.log 2 * (1 + x))⁻¹
+
+/-- Almost-everywhere statements for Lebesgue measure on the unit interval. -/
+def AlmostEveryLebesgueOnUnitInterval (P : ℝ → Prop) : Prop :=
+  ∀ᵐ x : GaussSpace ∂volume, P x.1
+
+theorem unitIntervalLebesgue_absolutelyContinuous_gaussMeasure :
+    (volume : Measure GaussSpace) ≪ gaussMeasure := by
+  have hproj : Measurable unitIntervalProjection := by
+    apply Measurable.subtype_mk
+    fun_prop
+  have habs : (volume : Measure ℝ).restrict (Set.Icc 0 1) ≪ gaussMeasureOnReal := by
+    apply withDensity_absolutelyContinuous'
+    · apply Measurable.aemeasurable
+      fun_prop
+    · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with x hx
+      exact (ENNReal.ofReal_pos.mpr
+        (inv_pos.mpr (mul_pos (Real.log_pos (by norm_num)) (by linarith [hx.1])))).ne'
+  have hmap : Measure.map unitIntervalProjection
+      (volume.restrict (Set.Icc (0 : ℝ) 1)) = (volume : Measure GaussSpace) := by
+    have hcoe : Measurable ((↑) : GaussSpace → ℝ) := measurable_subtype_coe
+    rw [← unitInterval.measurePreserving_coe.map_eq, Measure.map_map hproj hcoe]
+    have hcomp : unitIntervalProjection ∘ ((↑) : GaussSpace → ℝ) = id := by
+      funext x
+      apply Subtype.ext
+      simp [unitIntervalProjection, min_eq_right x.2.2, max_eq_right x.2.1]
+    rw [hcomp, Measure.map_id]
+  apply Measure.AbsolutelyContinuous.mk
+  intro s hs hz
+  rw [gaussMeasure, Measure.map_apply hproj hs] at hz
+  rw [← hmap, Measure.map_apply hproj hs]
+  exact habs hz
+
+theorem AlmostEveryOnUnitInterval.lebesgue {P : ℝ → Prop}
+    (h : AlmostEveryOnUnitInterval P) : AlmostEveryLebesgueOnUnitInterval P :=
+  unitIntervalLebesgue_absolutelyContinuous_gaussMeasure.ae_le h
 
 private theorem gaussDensity_integral :
     ∫ x in Set.Icc (0 : ℝ) 1, gaussDensityReal x = 1 := by

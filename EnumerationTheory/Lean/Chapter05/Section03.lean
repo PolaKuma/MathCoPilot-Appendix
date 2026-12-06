@@ -159,16 +159,33 @@ theorem chaconSystemMinimalExample :
     ∃ S : System.{0}, IsGeneratedByWordTower S chaconWords ∧ IsMinimalSystem S := by
   sorry
 
+/-- An adding machine over mixed-radix digits, with the first coordinate least significant. -/
+def IsAddingMachine (S : System.{u}) : Prop :=
+  ∃ base : ℕ → ℕ, (∀ n, 0 < base n) ∧
+    ∃ e : S.X ≃ₜ (∀ n, Fin (base n)),
+      ∀ x : S.X, ∀ n : ℕ,
+        (e (S.T x) n).val =
+          ((e x n).val + if ∀ j < n, (e x j).val + 1 = base j then 1 else 0) % base n
+
+/-- The singleton fibers contain a dense Gδ subset of the domain. -/
+def IsAlmostOneToOne {X : Type u} {Y : Type v} [TopologicalSpace X] (π : X → Y) : Prop :=
+  ∃ D : Set X, IsDenseGDelta D ∧ ∀ x ∈ D, π ⁻¹' {π x} = {x}
+
 /--
 Source: Example 5.3.15, Chapter 5, Section 3.
 Toeplitz systems are minimal and are characterized as almost one-to-one
 extensions of adding machines among subshifts.
 -/
 theorem toeplitzSystemsMinimalAndAddingMachineExtensionsExample :
-    ∃ S A : System.{0}, IsToeplitzSystem (A := Bool) S ∧ IsMinimalSystem S ∧
-      IsCompactGroupRotationModel A ∧
-      ∃ π : S.X -> A.X, IsFactorMap S A π ∧
-        Dense {y : A.X | ∃! x : S.X, π x = y} := by
+    ∀ k : ℕ, 2 ≤ k → ∀ S : System.{0},
+      (IsToeplitzSystem (A := Fin k) S → IsMinimalSystem S) ∧
+      (IsToeplitzSystem (A := Fin k) S ↔
+        ∃ X : Set (SymbolicSequence (Fin k)),
+          IsClosed X ∧ symbolicShift '' X = X ∧
+          (∃ e : S.X ≃ₜ X, ∀ x : S.X, (e (S.T x) : SymbolicSequence (Fin k)) =
+            symbolicShift (e x : SymbolicSequence (Fin k))) ∧
+          ∃ A : System.{0}, IsAddingMachine A ∧
+            ∃ π : S.X → A.X, IsFactorMap S A π ∧ IsAlmostOneToOne π) := by
   sorry
 
 /--
@@ -176,8 +193,9 @@ Source: Example 5.3.16, Chapter 5, Section 3.
 Sturmian systems obtained from irrational circle rotations are minimal.
 -/
 theorem sturmianSystemMinimalExample :
-    ∀ α : ℝ, Irrational α ->
-      ∃ S : System.{0}, IsSturmianSystem S α ∧ IsMinimalSystem S := by
+    ∀ α β : ℝ, Irrational α → 0 ≤ β → β < 1 →
+      (∀ a b : ℚ, (a : ℝ) * α + (b : ℝ) * β = 0 → a = 0 ∧ b = 0) →
+      ∃ S : System.{0}, IsSturmianSystem S α β ∧ IsMinimalSystem S := by
   sorry
 
 /-- Source: Definition 5.3.17, Chapter 5, Section 3. -/

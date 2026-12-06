@@ -185,10 +185,13 @@ def IsToeplitzSystem {A : Type u} [TopologicalSpace (SymbolicSequence A)]
 def fractionalPart (x : ℝ) : ℝ :=
   x - (Int.floor x : ℝ)
 
-def sturmianCoding (α ρ : ℝ) : SymbolicSequence Bool :=
-  fun n => decide (1 - α ≤ fractionalPart (ρ + n * α))
+/-- The coding of the orbit of zero by the closed interval `[0, β]`. -/
+def sturmianCoding (α β : ℝ) : SymbolicSequence Bool :=
+  fun n ↦ decide (fractionalPart ((n : ℝ) * α) ≤ β)
 
-def IsSturmianSystem (S : System.{0}) (α : ℝ) : Prop :=
-  Irrational α ∧ ∃ ρ : ℝ, IsOrbitClosurePresentation S (sturmianCoding α ρ)
+def IsSturmianSystem (S : System.{0}) (α β : ℝ) : Prop :=
+  Irrational α ∧ 0 ≤ β ∧ β < 1 ∧
+    (∀ a b : ℚ, (a : ℝ) * α + (b : ℝ) * β = 0 → a = 0 ∧ b = 0) ∧
+    IsOrbitClosurePresentation S (sturmianCoding α β)
 
 end Chapter05

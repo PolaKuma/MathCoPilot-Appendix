@@ -9,12 +9,11 @@ namespace Section03
 
 universe u
 
-private noncomputable def recurrenceFailureSystem.{v} :
-    MeasurePreservingSystemData.{v} where
-  X := ULift.{v} Bool
-  measurableSpace := ⊤
-  μ := MeasureTheory.Measure.count
-  T := fun _ => ULift.up false
+private abbrev recurrenceFailureSystem : MeasurePreservingSystemData where
+  X := ℝ
+  measurableSpace := inferInstance
+  μ := MeasureTheory.volume
+  T := fun x => x + 1
 
 /--
 Source: Theorem 1.3.1, Chapter 1, Section 3.
@@ -196,38 +195,36 @@ Without finite total measure, recurrence may fail; translation on the real line
 is the textbook counterexample.
 -/
 theorem infiniteMeasureRecurrenceCanFail :
-    ∃ M : MeasurePreservingSystemData, ¬ IsProbabilitySpace M.toProbabilitySpace ∧
-      ∃ A : Set M.X, A ∈ M.𝓧 ∧ 0 < M.μ A ∧ returnTimes M A A = ∅ := by
-  refine ⟨recurrenceFailureSystem, ?_, {ULift.up true}, ?_, ?_, ?_⟩
-  · intro h
-    change MeasureTheory.IsProbabilityMeasure recurrenceFailureSystem.μ at h
-    letI := h
-    have htotal : recurrenceFailureSystem.μ Set.univ = 1 :=
-      MeasureTheory.measure_univ
-    simpa [recurrenceFailureSystem] using htotal
-  · simp [recurrenceFailureSystem, MeasurePreservingSystemData.𝓧]
-  · simp [recurrenceFailureSystem]
-  · ext n
-    simp only [returnTimes, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false,
-      recurrenceFailureSystem, iterateMap]
-    rintro ⟨hn, hpos⟩
-    have hiter :
-        ((fun _ : ULift Bool => ULift.up false)^[n]) (ULift.up true) =
-          ULift.up false := by
-      cases n with
-      | zero => omega
-      | succ n =>
-          rw [Function.iterate_succ_apply']
-    have hset :
-        ({ULift.up true} ∩
-            (fun _ : ULift Bool => ULift.up false)^[n] ⁻¹' {ULift.up true}) = ∅ := by
-      ext x
-      simp only [Set.mem_inter_iff, Set.mem_singleton_iff, Set.mem_preimage,
-        Set.mem_empty_iff_false, iff_false]
-      rintro ⟨rfl, heq⟩
-      have hfalse : false = true :=
-        congrArg ULift.down (hiter.symm.trans heq)
-      exact Bool.noConfusion hfalse
+    MeasureTheory.MeasurePreserving recurrenceFailureSystem.T
+      recurrenceFailureSystem.μ recurrenceFailureSystem.μ ∧
+    recurrenceFailureSystem.μ Set.univ = ⊤ ∧
+    ∃ A : Set recurrenceFailureSystem.X, A ∈ recurrenceFailureSystem.𝓧 ∧
+      0 < recurrenceFailureSystem.μ A ∧ returnTimes recurrenceFailureSystem A A = ∅ := by
+  refine ⟨?_, Real.volume_univ, Set.Ico (0 : ℝ) 1, ?_, ?_, ?_⟩
+  · exact MeasureTheory.measurePreserving_add_right MeasureTheory.volume (1 : ℝ)
+  · change MeasurableSet (Set.Ico (0 : ℝ) 1)
+    exact measurableSet_Ico
+  · change 0 < MeasureTheory.volume (Set.Ico (0 : ℝ) 1)
+    rw [Real.volume_Ico]
+    norm_num
+  · have hiter (n : ℕ) (x : ℝ) : ((fun y : ℝ => y + 1)^[n]) x = x + n := by
+      induction n with
+      | zero => simp
+      | succ n ih =>
+        rw [Function.iterate_succ_apply', ih, Nat.cast_succ, add_assoc]
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    intro n hn
+    obtain ⟨hnpos, hpos⟩ := hn
+    have hset : (Set.Ico (0 : ℝ) 1 ∩ (recurrenceFailureSystem.T^[n]) ⁻¹' Set.Ico (0 : ℝ) 1) =
+        ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      rintro x ⟨hx, hy⟩
+      change ((fun y : ℝ => y + 1)^[n]) x ∈ Set.Ico (0 : ℝ) 1 at hy
+      rw [hiter] at hy
+      have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hnpos
+      linarith [hx.1, hy.2]
+    change 0 < recurrenceFailureSystem.μ
+      (Set.Ico (0 : ℝ) 1 ∩ (recurrenceFailureSystem.T^[n]) ⁻¹' Set.Ico (0 : ℝ) 1) at hpos
     rw [hset, MeasureTheory.measure_empty] at hpos
     exact (lt_irrefl 0 hpos)
 

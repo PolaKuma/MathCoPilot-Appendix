@@ -7,10 +7,10 @@
     "doc_gen4_revision": "a41d5ebebfa77afe737fec8de8ad03fc8b08fdff"
   },
   "source_integrity": {
-    "physical_lines": 163847,
-    "nonblank_lines": 153118,
+    "physical_lines": 164147,
+    "nonblank_lines": 153395,
     "lean_files": 520,
-    "aggregate_sha256": "f04d7bcb3ae497940f0cc5bce59ca9885f63b7adf808ff27ddf5203e70dc5dc4"
+    "aggregate_sha256": "3d3398dba176e327fada7c444fdb948475d3723fedcd1974fb8be1f00d7a016c"
   },
   "targets": {
     "Textbook and DG build": {
@@ -111,8 +111,8 @@
     },
     "DG:docs": {
       "result": "passed",
-      "jobs": 5780,
-      "note": "The assembled site resolved 10,587 links across the navigation and index, including all curated DG declarations, and preserved 20 moved module URLs with fragments."
+      "jobs": 5753,
+      "note": "The generated navigation includes both DG examples. All 20 moved module pages redirect to their new paths and preserve query strings and fragments."
     },
     "FinalStatementAudit": {
       "result": "passed",
@@ -121,8 +121,8 @@
     "AxiomAudit": {
       "result": "passed",
       "command": "lake env lean EnumerationTheory/Lean/Tests/General/AxiomAudit.lean",
-      "theorems_audited": 902,
-      "standard_axioms_only": 566,
+      "theorems_audited": 905,
+      "standard_axioms_only": 569,
       "additional_dependencies": {
         "MathCopilotPrior.bergelsonHostKra_multipleKhintchine": 1,
         "MathCopilotPrior.chapter04_results": 13,
@@ -131,8 +131,8 @@
     },
     "EnumerationTheory:docs": {
       "result": "passed",
-      "jobs": 17041,
-      "note": "After generating both libraries, the assembled navigation was checked for Textbook, Chapters 0–9, both foundation trees, and the revised DG and Chapter 3 links."
+      "jobs": 17437,
+      "note": "The rebuilt documentation includes revised declarations from all ten textbook chapters. The assembled navigation and index resolved 10,596 local links."
     }
   }
 }

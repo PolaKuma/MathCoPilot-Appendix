@@ -24,8 +24,8 @@ theorem taoCommutingTransformationsAverageConvergence
 
 /-- Source: Definition 9.8.3, Chapter 9, Section 8. -/
 def idempotentAndHereditaryClasses
-    (Γ : Type u) [Monoid Γ] (C : IdempotentClass.{u, v} Γ) : Prop :=
-  IsIdempotentClass C ∧ IsHereditaryIdempotentClass C
+    (Γ : Type u) [Monoid Γ] (C : IdempotentClass.{u, v} Γ) : Prop × Prop :=
+  (IsIdempotentClass C, IsHereditaryIdempotentClass C)
 
 /-- Source: Remark 9.8.4, Chapter 9, Section 8. -/
 theorem examplesAndNonexamplesOfHereditaryIdempotentClasses

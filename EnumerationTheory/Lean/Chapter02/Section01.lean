@@ -238,10 +238,16 @@ theorem returnTimesInErgodicSystemAreSyndetic (M : System.{u})
   exact ⟨by omega, hnpos⟩
 
 
-/-- Source: Definition 2.1.6, Chapter 2, Section 1. -/
+/-- Source: Definition 2.1.6, p. 55. The eigenvalue and eigenfunction
+definitions use measurable functions modulo null sets. -/
+def measurableKoopmanEigenfunction (M : System.{u}) (lam : ℂ) (f : M.X → ℂ) : Prop :=
+  Measurable f ∧ ¬ f =ᵐ[M.μ] 0 ∧
+    Chapter01.koopman M.T f =ᵐ[M.μ] fun x ↦ lam * f x
+
 def eigenvalueAndEigenfunctionDefinition (M : System.{u}) (lam : ℂ)
-    (f : M.X -> ℂ) : Prop :=
-  Eigenvalue M lam ∧ Eigenfunction M lam f
+    (f : M.X → ℂ) : Prop × Prop :=
+  (∃ g : M.X → ℂ, measurableKoopmanEigenfunction M lam g,
+    measurableKoopmanEigenfunction M lam f)
 
 /-- Source: Theorem 2.1.7, Chapter 2, Section 1. -/
 theorem ergodicityInvariantFunctionCharacterizations (M : System.{u}) :
@@ -300,6 +306,80 @@ theorem ergodicityInvariantFunctionCharacterizations (M : System.{u}) :
         _ = M.μ Set.univ - M.μ Aᶜ :=
           MeasureTheory.measure_compl hA.compl (by simp [hcompl])
         _ = 1 := by simp [hcompl]
+
+/-- Source: Theorem 2.1.7 and Remark 2.1.8, pp. 55–56.
+The measurable and `Lᵖ` conditions each characterize ergodicity both for
+pointwise invariance and for almost-everywhere invariance. -/
+theorem ergodicityIffMeasurableAndLpInvariantFunctions (M : System.{u})
+    (hM : Chapter01.IsMeasurePreservingSystem M) :
+    (IsErgodic M ↔ ∀ f : M.X → ℂ, Measurable f →
+      (∀ x, f (M.T x) = f x) → IsAEEqConstant M f) ∧
+    (IsErgodic M ↔ ∀ f : M.X → ℂ, Measurable f →
+      IsInvariantFunction M f → IsAEEqConstant M f) ∧
+    ∀ p : ENNReal, 1 ≤ p →
+      (IsErgodic M ↔ ∀ f : M.X → ℂ, MeasureTheory.MemLp f p M.μ →
+        (∀ x, f (M.T x) = f x) → IsAEEqConstant M f) ∧
+      (IsErgodic M ↔ ∀ f : M.X → ℂ, MeasureTheory.MemLp f p M.μ →
+        IsInvariantFunction M f → IsAEEqConstant M f) := by
+  letI : MeasureTheory.IsProbabilityMeasure M.μ := hM.1
+  have forward (h : IsErgodic M) (f : M.X → ℂ)
+      (hf : MeasureTheory.AEStronglyMeasurable f M.μ) (hinv : IsInvariantFunction M f) :
+      IsAEEqConstant M f :=
+    (isErgodic_to_mathlibErgodic M h).ae_eq_const_of_ae_eq_comp_ae hf hinv
+  have reverse (h : ∀ A : Set M.X, MeasurableSet A → M.T ⁻¹' A = A →
+      IsAEEqConstant M (A.indicator fun _ ↦ 1)) : IsErgodic M := by
+    apply mathlibErgodic_to_isErgodic M hM.1
+    refine ⟨hM.2, ⟨?_⟩⟩
+    intro A hA hinv
+    obtain ⟨c, hc⟩ := h A hA hinv
+    by_cases hz : c = 0
+    · apply eventuallyConst_set'.2
+      left
+      filter_upwards [hc] with x hx
+      apply propext
+      change x ∈ A ↔ x ∈ (∅ : Set M.X)
+      by_cases hxA : x ∈ A
+      · simp [hxA, hz] at hx
+      · simp [hxA]
+    · apply eventuallyConst_set'.2
+      right
+      filter_upwards [hc] with x hx
+      apply propext
+      change x ∈ A ↔ x ∈ (Set.univ : Set M.X)
+      by_cases hxA : x ∈ A
+      · simp [hxA]
+      · exact False.elim (hz (by simpa [hxA] using hx.symm))
+  have indicator_inv (A : Set M.X) (h : M.T ⁻¹' A = A) (x : M.X) :
+      A.indicator (fun _ ↦ (1 : ℂ)) (M.T x) = A.indicator (fun _ ↦ 1) x := by
+    have hx : M.T x ∈ A ↔ x ∈ A := by
+      change x ∈ M.T ⁻¹' A ↔ x ∈ A
+      rw [h]
+    by_cases ha : x ∈ A <;> simp [ha, hx]
+  have measurable_exact : IsErgodic M ↔ ∀ f : M.X → ℂ, Measurable f →
+      (∀ x, f (M.T x) = f x) → IsAEEqConstant M f := by
+    constructor
+    · intro h f hf hinv
+      exact forward h f hf.aestronglyMeasurable (Filter.Eventually.of_forall hinv)
+    · intro h
+      exact reverse (fun A hA hinv ↦ h _ (measurable_const.indicator hA) (indicator_inv A hinv))
+  refine ⟨measurable_exact, ⟨?_, ?_⟩, ?_⟩
+  · intro h f hf
+    exact forward h f hf.aestronglyMeasurable
+  · intro h
+    exact measurable_exact.mpr (fun f hf hinv ↦ h f hf (Filter.Eventually.of_forall hinv))
+  · intro p _hp
+    have exact_lp : IsErgodic M ↔ ∀ f : M.X → ℂ, MeasureTheory.MemLp f p M.μ →
+        (∀ x, f (M.T x) = f x) → IsAEEqConstant M f := by
+      constructor
+      · intro h f hf hinv
+        exact forward h f hf.1 (Filter.Eventually.of_forall hinv)
+      · intro h
+        exact reverse (fun A hA hinv ↦ h _
+          (MeasureTheory.memLp_indicator_const p hA 1 (Or.inr (by simp)))
+          (indicator_inv A hinv))
+    refine ⟨exact_lp, ⟨fun h f hf ↦ forward h f hf.1, ?_⟩⟩
+    intro h
+    exact exact_lp.mpr (fun f hf hinv ↦ h f hf (Filter.Eventually.of_forall hinv))
 
 /-- Source: Remark 2.1.8, Chapter 2, Section 1. -/
 def invariantSigmaAlgebraRemark (M : System.{u}) : SetFamily M.X :=

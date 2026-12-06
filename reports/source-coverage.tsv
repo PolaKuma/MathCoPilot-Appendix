@@ -1,13 +1,13 @@
 source_id	source_kind	printed_page	lean_declarations
 0.1.1	定义	1	Chapter00/Section01.lean::sigmaAlgebraDefinition
-0.1.2	定义	1	Chapter00/Section01.lean::borelSigmaAlgebraAndMeasurableSpaceDefinition
-0.1.3	定义	2	Chapter00/Section01.lean::finiteMeasureDefinition, Chapter00/Section01.lean::measureAndProbabilitySpaceDefinition, Chapter00/Section01.lean::probabilityMeasureDefinition, Chapter00/Section01.lean::sigmaFiniteMeasureDefinition
+0.1.2	定义	1	Chapter00/Section01.lean::borelSigmaAlgebraAndMeasurableSpaceDefinition, Chapter00/Section01.lean::countablyAdditiveSetFunction, Chapter00/Section01.lean::finitelyAdditiveSetFunction
+0.1.3	定义	2	Chapter00/Section01.lean::finiteMeasureDefinition, Chapter00/Section01.lean::measureAndProbabilitySpaceDefinition, Chapter00/Section01.lean::probabilityMeasureDefinition, Chapter00/Section01.lean::sigmaFiniteMeasureDefinition, Chapter00/Section01.lean::signedMeasureDefinition
 0.1.4	定理	2	Chapter00/Section01.lean::jordanDecompositionTheorem
 0.1.5	例	2	Chapter00/Section01.lean::countingMeasureExample, Chapter00/Section01.lean::diracProbabilityMeasureExample, Chapter00/Section01.lean::finiteUniformProbabilityExample, Chapter00/Section01.lean::oneTorusLebesgueProbabilityExample, Chapter00/Section01.lean::trivialProbabilitySpaceExample, Chapter00/Section01.lean::unitIntervalLebesgueProbabilityExample
 0.1.6	定义	2	Chapter00/Section01.lean::semiAlgebraDefinition
 0.1.7	定义	3	Chapter00/Section01.lean::algebraOfSetsDefinition
 0.1.8	命题	3	Chapter00/Section01.lean::algebraGeneratedBySemiAlgebraFiniteDisjointUnions
-0.1.9	定理	3	Chapter00/Section01.lean::addContentOfFinitelyAdditive
+0.1.9	定理	3	Chapter00/Section01.lean::semialgebraMeasureExtendsUniquelyToGeneratedAlgebra
 0.1.10	定理	3	Chapter00/Section01.lean::algebraMeasureExtendsUniquelyToGeneratedSigmaAlgebra
 0.1.11	定理	3	Chapter00/Section01.lean::caratheodoryExtensionTheorem
 0.1.12	推论	4	Chapter00/Section01.lean::probabilityMeasureExtensionFromSemialgebra
@@ -35,20 +35,20 @@ source_id	source_kind	printed_page	lean_declarations
 0.2.1	定义	9	Chapter00/Section02.lean::topologyDefinition
 0.2.2	定义	9	Chapter00/Section02.lean::trivialAndDiscreteTopologyDefinition
 0.2.3	定义	9	Chapter00/Section02.lean::subspaceTopologyDefinition
-0.2.4	定义	9	Chapter00/Section02.lean::secondCountableDefinition, Chapter00/Section02.lean::topologicalBasisDefinition
+0.2.4	定义	9	Chapter00/Section02.lean::secondCountableDefinition, Chapter00/Section02.lean::topologicalBasisDefinition, Chapter00/Common.lean::IsTopologicalSubbasis
 0.2.5	命题	9	Chapter00/Section02.lean::existsUniqueTopologyWithGivenSubbasis
-0.2.6	定义	10	Chapter00/Section02.lean::neighborhoodDefinition
+0.2.6	定义	10	Chapter00/Section02.lean::neighborhoodDefinition, Chapter00/Section02.lean::neighborhoodSystemDefinition, Chapter00/Section02.lean::neighborhoodBasisDefinition
 0.2.7	定义	10	Chapter00/Section02.lean::derivedInteriorClosureClosedFrontierDefinition
 0.2.8	命题	10	Chapter00/Section02.lean::basicDerivedInteriorClosureFrontierProperties
 0.2.9	定义	10	Chapter00/Section02.lean::denseAndSeparableDefinition
-0.2.10	定义	10	Chapter00/Section02.lean::hausdorffSpaceDefinition
+0.2.10	定义	10	Chapter00/Section02.lean::hausdorffSpaceDefinition, Chapter00/Section02.lean::gDeltaSubsetDefinition
 0.2.11	定义	10	Chapter00/Section02.lean::categoryAndBaireSpaceDefinition
 0.2.12	定理	11	Chapter00/Section02.lean::baireSpaceEquivalentCharacterizations
 0.2.13	定理	11	Chapter00/Section02.lean::completeMetricAndLocallyCompactHausdorffAreBaire
 0.2.14	定义	11	Chapter00/Section02.lean::compactnessAndFiniteIntersectionPropertyDefinition
 0.2.15	命题	11	Chapter00/Section02.lean::compactIffClosedFamiliesWithFiniteIntersectionProperty
 0.2.16	定理	11	Chapter00/Section02.lean::lebesgueCoveringLemma
-0.2.17	定义	12	Chapter00/Section02.lean::continuousMapDefinition
+0.2.17	定义	12	Chapter00/Section02.lean::continuousMapDefinition, Chapter00/Section02.lean::continuousAtPointDefinition, Chapter00/Section02.lean::homeomorphismDefinition
 0.2.18	命题	12	Chapter00/Section02.lean::continuousEquivalentCharacterizations
 0.2.19	定义	12	Chapter00/Section02.lean::compactSubsetAndLocallyCompactDefinition
 0.2.20	定义	12	Chapter00/Section02.lean::embeddingAndProductTopologyDefinition, Chapter00/Section02.lean::productTopologyDefinition
@@ -117,8 +117,8 @@ source_id	source_kind	printed_page	lean_declarations
 1.1.2	定义	37	Chapter01/Section01.lean::measurePreservingSystemDefinition
 1.1.3	定义	37	Chapter01/Section01.lean::factorExtensionAndIsomorphismDefinitions
 1.1.4	引理	37	Chapter01/Section01.lean::measurePreservingFromGeneratingSemiAlgebra
-1.1.5	定义	38	Chapter01/Section01.lean::koopmanOperatorDefinitionAndBasicProperties
-1.1.6	引理	38	Chapter01/Section01.lean::koopmanPreservesIntegrals
+1.1.5	定义	38	Chapter01/Section01.lean::koopmanL0, Chapter01/Section01.lean::koopmanL0_ae, Chapter01/Section01.lean::koopmanOperatorDefinitionAndBasicProperties
+1.1.6	引理	38	Chapter01/Section01.lean::koopmanPreservesIntegrals, Chapter01/Section01.lean::koopmanPreservesNonnegativeIntegrals
 1.1.7	推论	39	Chapter01/Section01.lean::measurePreservingIffIntegralInvariantForBoundedFunctions
 1.1.8	定理	39	Chapter01/Section01.lean::koopmanLpIsometryAndRealSubspace
 1.1.9	定义	39	Chapter01/Section01.lean::inverseLimitSystemDefinition
@@ -127,7 +127,8 @@ source_id	source_kind	printed_page	lean_declarations
 1.2.2	例	41	Chapter01/Section02.lean::nPeriodicSystemExample
 1.2.3	例	41	Chapter01/Section02.lean::circleRotationSystemExample
 1.2.4	例	42	Chapter01/Section02.lean::doublingMapAndNTimesMapExamples
-1.2.5	例	43	Chapter01/Section02.lean::circleEndomorphismSystemExample, Chapter01/Section02.lean::furstenbergTimesTwoTimesThreeConjecture
+1.2.5	例	43	Chapter01/Section02.lean::circleEndomorphismSystemExample
+1.2.6	问题	43	Chapter01/Section02.lean::furstenbergTimesTwoTimesThreeConjecture
 1.2.7	例	43	Chapter01/Section02.lean::torusRotationSystemExample
 1.2.8	例	43	Chapter01/Section02.lean::addingMachineExample
 1.2.9	例	43	Chapter01/Section02.lean::compactGroupRotationExample
@@ -153,9 +154,9 @@ source_id	source_kind	printed_page	lean_declarations
 2.1.3	定理	53	Chapter02/Section01.lean::ergodicEquivalentCharacterizations
 2.1.4	定义	54	Chapter02/Section01.lean::syndeticSetDefinition
 2.1.5	推论	55	Chapter02/Section01.lean::returnTimesInErgodicSystemAreSyndetic
-2.1.6	定义	55	Chapter02/Section01.lean::eigenvalueAndEigenfunctionDefinition
-2.1.7	定理	55	Chapter02/Section01.lean::ergodicityInvariantFunctionCharacterizations
-2.1.8	注记	56	Chapter02/Section01.lean::invariantSigmaAlgebraRemark
+2.1.6	定义	55	Chapter02/Section01.lean::eigenvalueAndEigenfunctionDefinition, Chapter02/Section01.lean::measurableKoopmanEigenfunction
+2.1.7	定理	55	Chapter02/Section01.lean::ergodicityInvariantFunctionCharacterizations, Chapter02/Section01.lean::ergodicityIffMeasurableAndLpInvariantFunctions
+2.1.8	注记	56	Chapter02/Section01.lean::invariantSigmaAlgebraRemark, Chapter02/Section01.lean::ergodicityIffMeasurableAndLpInvariantFunctions
 2.1.9	引理	56	Chapter02/Section01.lean::conditionalExpectationCommutesWithKoopmanInvariantSigmaAlgebra
 2.1.10	引理	56	Chapter02/Section01.lean::invariantFunctionIffInvariantSigmaMeasurable
 2.1.11	例	57	Chapter02/Section01.lean::nPeriodicSystemIsErgodic
@@ -193,6 +194,7 @@ source_id	source_kind	printed_page	lean_declarations
 2.3.15	定理	83	Chapter02/Section03.lean::markovShiftErgodicityEquivalentConditions
 2.4.1	定义	86	Chapter02/Section04.lean::weakStrongHigherOrderAndUniformMixingDefinitions
 2.4.2	注记	87	Chapter02/Section04.lean::mixingImplicationsAndRohlinProblem
+2.4.3	问题	88	Chapter02/Section04.lean::rohlinMultipleMixingProblem
 2.4.4	注记	88	Chapter02/Section04.lean::ledrappierAndRelativeRohlinCounterexamplesRemark
 2.4.5	定理	88	Chapter02/Section04.lean::mixingCriteriaOnGeneratingSemiAlgebra
 2.4.6	引理	89	Chapter02/Section04.lean::koopmanVonNeumannZeroDensityLemma
@@ -245,13 +247,15 @@ source_id	source_kind	printed_page	lean_declarations
 2.6.14	定义	116	Chapter02/Section06.lean::spectralMultiplicityAndHomogeneousSpectrumDefinitions
 2.6.15	定理	116	Chapter02/Section06.lean::spectralDecompositionTheoremFormTwo
 2.6.16	定理	117	Chapter02/Section06.lean::spectralCharacterizationsOfErgodicWeakAndStrongMixing
-3.1.1	命题	119	Chapter03/Section01.lean::convergentsSatisfyMatrixProductFormula
+2.6.17	问题	117	Chapter02/Section06.lean::banachSimpleLebesgueSpectrumProblem
+3.1.1	命题	119	Chapter03/Section01.lean::convergentsSatisfyMatrixProductFormula, Chapter03/Section01.lean::convergentNumerator_zero_and_positive
 3.1.2	定义	120	Chapter03/Section01.lean::continuedFractionExpansion
 3.1.3	定理	121	Chapter03/Section01.lean::infiniteContinuedFractionExpansionIsIrrational
 3.1.4	命题	121	Chapter03/Section01.lean::nonnegativeIrrationalHasUniqueContinuedFractionExpansion
 3.1.5	注记	122	Chapter03/Section01.lean::rationalContinuedFractionExpansionCanBeNonunique, Chapter03/Section01.lean::rationalIffFiniteContinuedFractionExpansion, Chapter03/Section01.lean::rationalIffFiniteContinuedFractionExpansionRemark
 3.1.6	例	122	Chapter03/Section01.lean::continuedFractionConvergentErrorEstimate, Chapter03/Section01.lean::continuedFractionConvergentErrorInverseSquare, Chapter03/Section01.lean::goldenRatioConjugateHasAllOneContinuedFraction, Chapter03/Section01.lean::nearestIntegerDistanceNotation
-3.1.7	命题	123	Chapter03/Section01.lean::existsDenominatorsWithSmallNearestIntegerDistance, Chapter03/Section01.lean::littlewoodConjectureStatement, Chapter03/Section01.lean::notEveryRealHasZeroLiminfNearestIntegerProduct
+3.1.7	命题	123	Chapter03/Section01.lean::existsDenominatorsWithSmallNearestIntegerDistance, Chapter03/Section01.lean::notEveryRealHasZeroLiminfNearestIntegerProduct
+3.1.8	问题	123	Chapter03/Section01.lean::littlewoodConjectureStatement
 3.1.9	注记	123	Chapter03/Section01.lean::littlewoodExceptionalSetHausdorffDimensionZeroRemark
 3.1.10	命题	123	Chapter03/Section01.lean::convergentsAreBestApproximations
 3.2.1	命题	126	Chapter03/Section02.lean::continuedFractionSystemIsMeasurePreserving
@@ -368,8 +372,8 @@ source_id	source_kind	printed_page	lean_declarations
 5.3.12	例	189	Chapter05/Section03.lean::substitutionSystemsAreMinimalExamples
 5.3.13	例	189	Chapter05/Section03.lean::morseWordConstructionsAgreeExample
 5.3.14	例	189	Chapter05/Section03.lean::chaconSystemMinimalExample
-5.3.15	例	190	Chapter05/Section03.lean::toeplitzSystemsMinimalAndAddingMachineExtensionsExample
-5.3.16	例	190	Chapter05/Section03.lean::sturmianSystemMinimalExample
+5.3.15	例	190	Chapter05/Section03.lean::toeplitzSystemsMinimalAndAddingMachineExtensionsExample, Chapter05/Section03.lean::IsAddingMachine, Chapter05/Section03.lean::IsAlmostOneToOne
+5.3.16	例	190	Chapter05/Section03.lean::sturmianSystemMinimalExample, Chapter05/Common.lean::IsSturmianSystem, Chapter05/Common.lean::sturmianCoding
 5.3.17	定义	190	Chapter05/Section03.lean::mSystem, Chapter05/Section03.lean::pSystem
 5.3.18	注记	190	Chapter05/Section03.lean::pSystemMSystemExamplesRemark
 5.3.19	定义	190	Chapter05/Section03.lean::piecewiseSyndeticSet, Chapter05/Section03.lean::thicklySyndeticSet
@@ -477,7 +481,7 @@ source_id	source_kind	printed_page	lean_declarations
 6.5.4	定理	245	Chapter06/Section05.lean::jewettKriegerTheorem
 6.5.5	定理	245	Chapter06/Section05.lean::lehrerStrongMixingModelTheorem, Chapter06/Section05.lean::topologicalModelOfFactorMap
 6.5.6	定理	245	Chapter06/Section05.lean::weissRelativeJewettKriegerTheorem
-7.1.1	定义	247	Chapter07/Section01.lean::entropyConvexFunction_convexOn_unitInterval, Chapter07/Section01.lean::finitePartitionEntropy
+7.1.1	定义	247	Chapter07/Section01.lean::entropyFunction_strictConcaveOn_unitInterval, Chapter07/Section01.lean::finitePartitionEntropy
 7.1.2	注记	247	Chapter07/Section01.lean::informationOfPartition, Chapter07/Section01.lean::partitionEntropy_basicProperties
 7.1.3	定义	248	Chapter07/Section01.lean::conditionalInformationOfPartition
 7.1.4	注记	248	Chapter07/Section01.lean::conditionalInformation_trivial_full_and_finiteFormulas
@@ -486,7 +490,7 @@ source_id	source_kind	printed_page	lean_declarations
 7.1.7	定义	249	Chapter07/Section01.lean::conditionalEntropy_conditionalExpectationFormula, Chapter07/Section01.lean::conditionalPartitionEntropy
 7.1.8	注记	250	Chapter07/Section01.lean::conditionalEntropy_trivial_and_fullSigma
 7.1.9	命题	250	Chapter07/Section01.lean::conditionalEntropy_basicProperties
-7.1.10	注记	251	Chapter07/Section01.lean::jensenInequalityForConditionalEntropy
+7.1.10	注记	251	Chapter07/Section01.lean::jensenInequalityForConditionalExpectation
 7.1.11	定义	251	Chapter07/Section01.lean::independentMeasurablePartitions
 7.1.12	命题	252	Chapter07/Section01.lean::independentPartitions_entropyCharacterizations
 7.1.13	引理	253	Chapter07/Section01.lean::subadditiveSequence_limitEqualsInf
@@ -633,6 +637,7 @@ source_id	source_kind	printed_page	lean_declarations
 8.3.1	引理	329	Chapter08/Section03.lean::relativelyIndependentSelfProduct_productProjectionForcesProductJoining
 8.3.2	定理	329	Chapter08/Section03.lean::weakMixingProductWithEveryErgodicSystem
 8.3.3	定理	330	Chapter08/Section03.lean::ornsteinStrongMixingCriterion
+8.3.4	问题	330	Chapter08/Section03.lean::pairwiseIndependentNonproductZeroEntropyTripleJoiningQuestion
 8.4.1	定义	331	Chapter08/Section04.lean::disjointMeasurePreservingSystems
 8.4.2	定义	331	Chapter08/Section04.lean::relativelyDisjointSystemsOverCommonFactor
 8.4.3	命题	331	Chapter08/Section04.lean::nontrivialSystemsAreNotDisjointFromThemselvesOrFactors
@@ -643,7 +648,9 @@ source_id	source_kind	printed_page	lean_declarations
 8.4.8	定理	334	Chapter08/Section04.lean::maximalCommonFactorGivesRelativeIndependenceTower
 8.4.9	定理	335	Chapter08/Section04.lean::disjointnessCharacterizationsForErgodicClasses
 8.5.1	定义	336	Chapter08/Section05.lean::mobiusAndLiouvilleFunctions
+8.5.2	问题	337	Chapter08/Section05.lean::chowlaConjectureQuestion
 8.5.3	定义	337	Chapter08/Section05.lean::sequenceAssociatedToTopologicalSystem
+8.5.4	问题	337	Chapter08/Section05.lean::sarnakConjectureQuestion
 8.5.5	注记	337	Chapter08/Section05.lean::basicExamplesTowardSarnakConjecture
 8.5.6	定理	338	Chapter08/Section05.lean::sarnakMobiusOrbitClosureProperties
 8.5.7	引理	338	Chapter08/Section05.lean::davenportEstimateForMobiusExponentialSums
@@ -718,6 +725,7 @@ source_id	source_kind	printed_page	lean_declarations
 9.8.7	定义	384	Chapter09/Section08.lean::joinOfIdempotentClasses
 9.8.8	定义	384	Chapter09/Section08.lean::satedSystemForIdempotentClass
 9.8.9	定理	385	Chapter09/Section08.lean::austinSatedExtensionTheorem
+9.9.1	问题	391	Chapter09/Section09.lean::nilpotentPolynomialMultipleAverageConvergenceQuestion
 9.9.2	定理	392	Chapter09/Section09.lean::walshNilpotentPolynomialMultipleAverageConvergence
 9.9.3	定义	393	Chapter09/Section09.lean::nilpotentGroupsNilmanifoldsNilSystems
 9.9.4	定义	394	Chapter09/Section09.lean::hostKraSeminormsAndSystemsOfOrder

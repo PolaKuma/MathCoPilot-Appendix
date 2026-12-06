@@ -69,9 +69,16 @@ def IsCoherentInverseSequence (D : InverseSequenceData.{u}) : Prop :=
 /-- Source: Definition 1.1.9, inverse limit system. -/
 def IsInverseLimitSystem (D : InverseSequenceData.{u})
     (L : MeasurePreservingSystemData.{u}) (π : ∀ i : ℕ, L.X -> (D.system i).X) : Prop :=
-  IsCoherentInverseSequence D ∧ IsMeasurePreservingSystem L ∧
+  IsCoherentInverseSequence D ∧
+    (∀ i j : ℕ, ∀ h : j ≤ i, IsFactorMap (D.system i) (D.system j) (D.factorMap i j h)) ∧
+    IsMeasurePreservingSystem L ∧
+    Function.Injective (fun x : L.X ↦ fun i ↦ π i x) ∧
+    (∀ y : ∀ i, (D.system i).X,
+      (∀ i j : ℕ, ∀ h : j ≤ i, D.factorMap i j h (y i) = y j) →
+      ∃ x : L.X, ∀ i, π i x = y i) ∧
     (∀ i j : ℕ, ∀ h : j ≤ i, D.factorMap i j h ∘ π i = π j) ∧
     (∀ i : ℕ, IsFactorMap L (D.system i) (π i)) ∧
+    (∀ i : ℕ, ∀ x : L.X, π i (L.T x) = (D.system i).T (π i x)) ∧
     L.𝓧 = Chapter00.generatedSigmaAlgebra
       {A : Set L.X | ∃ i : ℕ, ∃ B : Set (D.system i).X,
         B ∈ (D.system i).𝓧 ∧ A = (π i) ⁻¹' B}

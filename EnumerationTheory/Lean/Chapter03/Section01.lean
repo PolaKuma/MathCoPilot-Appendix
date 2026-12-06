@@ -623,6 +623,40 @@ theorem convergentsSatisfyMatrixProductFormula (a : PartialQuotients)
     convergent_coprime a n, finite_eq_ratio a hregular.2 n,
     matrix_reconstruction a n, determinant_formula a n⟩
 
+/-- Source: Proposition 3.1.1, p. 119. The initial numerator is the initial
+partial quotient. All subsequent numerators are positive. -/
+theorem convergentNumerator_zero_and_positive (a : PartialQuotients)
+    (hregular : IsNonnegativeRegularPartialQuotients a) :
+    convergentNumerator a 0 = a.a₀ ∧
+    ∀ n : ℕ, 0 < n → 1 ≤ convergentNumerator a n := by
+  have hzero : convergentNumerator a 0 = a.a₀ := rfl
+  refine ⟨hzero, ?_⟩
+  have hdigit (n : ℕ) : 1 ≤ partialQuotient a (n + 1) := by
+    have htail : 1 ≤ a.tail n := hregular.2 n
+    change (1 : ℤ) ≤ (a.tail n : ℤ)
+    exact_mod_cast htail
+  have hpair (n : ℕ) : 0 ≤ convergentNumerator a n ∧
+      0 ≤ previousConvergentNumerator a n ∧
+      0 < convergentNumerator a n + previousConvergentNumerator a n := by
+    induction n with
+    | zero =>
+      change 0 ≤ a.a₀ ∧ 0 ≤ (1 : ℤ) ∧ 0 < a.a₀ + 1
+      have hhead := hregular.1
+      exact ⟨hhead, by omega, by omega⟩
+    | succ n ih =>
+      rw [numerator_succ, previousNumerator_succ]
+      have hmul : convergentNumerator a n ≤
+          partialQuotient a (n + 1) * convergentNumerator a n := by
+        simpa only [one_mul] using mul_le_mul_of_nonneg_right (hdigit n) ih.1
+      exact ⟨by omega, ih.1, by omega⟩
+  intro n hn
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨hnonneg, _, hsum⟩ := hpair k
+  rw [numerator_succ]
+  have hmul := mul_le_mul_of_nonneg_right (hdigit k) hnonneg
+  rw [one_mul] at hmul
+  omega
+
 /--
 Source: Definition 3.1.2, Chapter 3, Section 1.
 `[a₀; a₁, a₂, …]` is the continued fraction expansion of `u`.

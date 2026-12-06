@@ -23,112 +23,123 @@ universe u v
 
 namespace Section01
 
-/--
-Source: Theorem 4.1.1, Chapter 4, Section 1.
-For a measurable space, being isomorphic to the Borel sigma algebra of a
-separable metric space, being isomorphic to a Borel subset of Cantor space, and
-having a countably generated point-separating sigma algebra are equivalent.
--/
-theorem borelSpaceCharacterizations (M : MeasurableSpaceData.{u}) :
-    (HasSeparableMetricBorelModel M ∧ HasCantorSubsetBorelModel M) ↔
-      HasCountableGeneratingFamily M.sets ∧ SeparatesPoints M.sets := by
+private theorem countablyGeneratedSeparating_of_model (M : MeasurableSpaceData.{u})
+    {Y : Type v} [mY : MeasurableSpace Y] [MeasurableSpace.CountablyGenerated Y]
+    [MeasurableSingletonClass Y] (f : M.X → Y) (g : Y → M.X)
+    (hleft : Function.LeftInverse g f) (hf : Measurable f) (hg : Measurable g) :
+    HasCountableGeneratingFamily M.sets ∧ SeparatesPoints M.sets := by
+  let E : ℕ → Set Y := MeasurableSpace.natGeneratingSequence Y
+  let A : ℕ → Set M.X := fun n => f ⁻¹' E n
+  have hgenY : MeasurableSpace.generateFrom (Set.range E) = mY := by
+    exact MeasurableSpace.generateFrom_natGeneratingSequence Y
+  let mA : MeasurableSpace M.X := MeasurableSpace.generateFrom (Set.range A)
+  have hpull : ∀ S : Set Y, MeasurableSet S → @MeasurableSet M.X mA (f ⁻¹' S) := by
+    intro S hS
+    have hS' : @MeasurableSet Y
+        (MeasurableSpace.generateFrom (Set.range E)) S := by
+      rw [hgenY]
+      exact hS
+    exact MeasurableSpace.generateFrom_induction (Set.range E)
+      (fun T _ => @MeasurableSet M.X mA (f ⁻¹' T))
+      (by
+        rintro _ ⟨n, rfl⟩ _
+        exact MeasurableSpace.measurableSet_generateFrom ⟨n, rfl⟩)
+      MeasurableSet.empty
+      (fun _ _ ih => ih.compl)
+      (fun _ _ ih => by
+        simpa only [Set.preimage_iUnion] using MeasurableSet.iUnion ih)
+      S hS'
+  have hmA : mA = M.measurableSpace := by
+    apply le_antisymm
+    · apply MeasurableSpace.generateFrom_le
+      rintro _ ⟨n, rfl⟩
+      exact hf (MeasurableSpace.measurableSet_natGeneratingSequence n)
+    · intro S hS
+      have hgS : MeasurableSet (g ⁻¹' S) := hg hS
+      have hp := hpull (g ⁻¹' S) hgS
+      rw [show f ⁻¹' (g ⁻¹' S) = S by
+        ext x
+        simp only [Set.mem_preimage]
+        rw [hleft x]] at hp
+      exact hp
+  refine ⟨?_, ?_⟩
+  · refine ⟨A, ?_⟩
+    change {S | @MeasurableSet M.X mA S} =
+      {S | @MeasurableSet M.X M.measurableSpace S}
+    rw [hmA]
+  · intro x y hxy
+    have hneq : f x ≠ f y := fun h ↦ hxy (hleft.injective h)
+    refine ⟨f ⁻¹' {f x}, hf (measurableSet_singleton _), rfl, ?_⟩
+    exact fun h ↦ hneq (Set.mem_singleton_iff.mp h).symm
+
+private theorem borelModels_of_countablyGeneratedSeparating (M : MeasurableSpaceData.{u}) :
+    HasCountableGeneratingFamily M.sets ∧ SeparatesPoints M.sets →
+      HasSeparableMetricBorelModel M ∧ HasCantorSubsetBorelModel M := by
+  intro h
+  obtain ⟨⟨a, ha⟩, hsep⟩ := h
+  have hm : M.measurableSpace = MeasurableSpace.generateFrom (Set.range a) := by
+    apply MeasurableSpace.ext
+    intro S
+    exact (Set.ext_iff.mp ha S).symm
+  letI : MeasurableSpace.CountablyGenerated M.X :=
+    ⟨Set.range a, Set.countable_range a, hm⟩
+  letI : MeasurableSpace.SeparatesPoints M.X := ⟨by
+    intro x y h
+    by_contra hxy
+    obtain ⟨S, hS, hxS, hyS⟩ := hsep x y hxy
+    exact hyS (h S hS hxS)⟩
   constructor
-  · rintro ⟨⟨Y, tY, mY, metrizableY, sepY, borelY, f, g,
-        hleft, hright, hf, hg⟩, -⟩
-    letI : TopologicalSpace Y := tY
-    letI : MeasurableSpace Y := mY
-    letI : TopologicalSpace.MetrizableSpace Y := metrizableY
-    letI : TopologicalSpace.SeparableSpace Y := sepY
-    letI : BorelSpace Y := borelY
-    letI : MetricSpace Y := TopologicalSpace.metrizableSpaceMetric Y
-    letI : MeasurableSpace.CountablyGenerated Y := inferInstance
-    let E : ℕ → Set Y := MeasurableSpace.natGeneratingSequence Y
-    let A : ℕ → Set M.X := fun n => f ⁻¹' E n
-    have hgenY : MeasurableSpace.generateFrom (Set.range E) = mY := by
-      exact MeasurableSpace.generateFrom_natGeneratingSequence Y
-    let mA : MeasurableSpace M.X := MeasurableSpace.generateFrom (Set.range A)
-    have hpull : ∀ S : Set Y, MeasurableSet S → @MeasurableSet M.X mA (f ⁻¹' S) := by
-      intro S hS
-      have hS' : @MeasurableSet Y
-          (MeasurableSpace.generateFrom (Set.range E)) S := by
-        rw [hgenY]
-        exact hS
-      exact MeasurableSpace.generateFrom_induction (Set.range E)
-        (fun T _ => @MeasurableSet M.X mA (f ⁻¹' T))
-        (by
-          rintro _ ⟨n, rfl⟩ _
-          exact MeasurableSpace.measurableSet_generateFrom ⟨n, rfl⟩)
-        MeasurableSet.empty
-        (fun _ _ ih => ih.compl)
-        (fun _ _ ih => by
-          simpa only [Set.preimage_iUnion] using MeasurableSet.iUnion ih)
-        S hS'
-    have hmA : mA = M.measurableSpace := by
-      apply le_antisymm
-      · apply MeasurableSpace.generateFrom_le
-        rintro _ ⟨n, rfl⟩
-        exact hf (E n) (MeasurableSpace.measurableSet_natGeneratingSequence n)
-      · intro S hS
-        have hgS : MeasurableSet (g ⁻¹' S) := hg S hS
-        have hp := hpull (g ⁻¹' S) hgS
-        rw [show f ⁻¹' (g ⁻¹' S) = S by
-          ext x
-          simp only [Set.mem_preimage]
-          rw [hleft x]] at hp
-        exact hp
-    refine ⟨?_, ?_⟩
-    · refine ⟨A, ?_⟩
-      change {S | @MeasurableSet M.X mA S} =
-        {S | @MeasurableSet M.X M.measurableSpace S}
-      rw [hmA]
-    · intro x y hxy
-      have hfxy : f x ≠ f y := fun h =>
-        hxy (Function.LeftInverse.injective hleft h)
-      let B : Set Y := Metric.ball (f x) (dist (f x) (f y))
-      refine ⟨f ⁻¹' B, hf B Metric.isOpen_ball.measurableSet, ?_, ?_⟩
-      · change f x ∈ B
-        simp [B, dist_pos.mpr hfxy]
-      · change f y ∉ B
-        simp [B, Metric.mem_ball, dist_comm]
-  · rintro ⟨⟨a, ha⟩, hsep⟩
-    have hm : M.measurableSpace = MeasurableSpace.generateFrom (Set.range a) := by
-      apply MeasurableSpace.ext
-      intro S
-      exact (Set.ext_iff.mp ha S).symm
-    letI : MeasurableSpace.CountablyGenerated M.X :=
-      ⟨Set.range a, Set.countable_range a, hm⟩
-    letI : MeasurableSpace.SeparatesPoints M.X := ⟨by
-      intro x y h
-      by_contra hxy
-      obtain ⟨S, hS, hxS, hyS⟩ := hsep x y hxy
-      exact hyS (h S hS hxS)⟩
-    constructor
-    · obtain ⟨tM, secondM, t4M, borelM⟩ :=
-        exists_borelSpace_of_countablyGenerated_of_separatesPoints M.X
-      letI : TopologicalSpace M.X := tM
-      letI : SecondCountableTopology M.X := secondM
-      letI : T4Space M.X := t4M
-      letI : BorelSpace M.X := borelM
-      letI : TopologicalSpace.MetrizableSpace M.X := inferInstance
-      letI : TopologicalSpace.SeparableSpace M.X := inferInstance
-      refine ⟨M.X, inferInstance, M.measurableSpace, inferInstance,
-        inferInstance, inferInstance, id, id, ?_, ?_, ?_, ?_⟩
-      · exact fun _ => rfl
-      · exact fun _ => rfl
-      · exact fun _ hS => hS
-      · exact fun _ hS => hS
-    · obtain ⟨C, ⟨e⟩⟩ :=
-        MeasurableSpace.measurableEquiv_nat_bool_of_countablyGenerated (α := M.X)
-      refine ⟨C, inferInstance, ?_, e, e.symm, ?_, ?_, ?_, ?_⟩
-      · have hpi : MeasurableSpace.pi = borel (ℕ → Bool) :=
-          BorelSpace.measurable_eq
-        change MeasurableSpace.comap Subtype.val MeasurableSpace.pi =
-          MeasurableSpace.comap Subtype.val (borel (ℕ → Bool))
-        rw [hpi]
-      · exact e.symm_apply_apply
-      · exact e.apply_symm_apply
-      · exact e.measurable
-      · exact e.symm.measurable
+  · obtain ⟨tM, secondM, t4M, borelM⟩ :=
+      exists_borelSpace_of_countablyGenerated_of_separatesPoints M.X
+    letI : TopologicalSpace M.X := tM
+    letI : SecondCountableTopology M.X := secondM
+    letI : T4Space M.X := t4M
+    letI : BorelSpace M.X := borelM
+    letI : TopologicalSpace.MetrizableSpace M.X := inferInstance
+    letI : TopologicalSpace.SeparableSpace M.X := inferInstance
+    refine ⟨M.X, inferInstance, M.measurableSpace, inferInstance,
+      inferInstance, inferInstance, id, id, ?_, ?_, ?_, ?_⟩
+    · exact fun _ => rfl
+    · exact fun _ => rfl
+    · exact fun _ hS => hS
+    · exact fun _ hS => hS
+  · obtain ⟨C, ⟨e⟩⟩ :=
+      MeasurableSpace.measurableEquiv_nat_bool_of_countablyGenerated (α := M.X)
+    refine ⟨C, inferInstance, ?_, e, e.symm, ?_, ?_, ?_, ?_⟩
+    · have hpi : MeasurableSpace.pi = borel (ℕ → Bool) :=
+        BorelSpace.measurable_eq
+      change MeasurableSpace.comap Subtype.val MeasurableSpace.pi =
+        MeasurableSpace.comap Subtype.val (borel (ℕ → Bool))
+      rw [hpi]
+    · exact e.symm_apply_apply
+    · exact e.apply_symm_apply
+    · exact e.measurable
+    · exact e.symm.measurable
+
+
+/-- Source: Theorem 4.1.1, p. 141. A separable metric Borel model and a
+Cantor-subspace model each characterize countable generation and separation. -/
+theorem borelSpaceCharacterizations (M : MeasurableSpaceData.{u}) :
+    (HasSeparableMetricBorelModel M ↔ HasCountableGeneratingFamily M.sets ∧ SeparatesPoints M.sets) ∧
+    (HasCantorSubsetBorelModel M ↔ HasCountableGeneratingFamily M.sets ∧ SeparatesPoints M.sets) := by
+  constructor
+  · constructor
+    · rintro ⟨Y, tY, mY, metrizableY, sepY, borelY, f, g, hleft, _, hf, hg⟩
+      letI : TopologicalSpace Y := tY
+      letI : MeasurableSpace Y := mY
+      letI : TopologicalSpace.MetrizableSpace Y := metrizableY
+      letI : TopologicalSpace.SeparableSpace Y := sepY
+      letI : BorelSpace Y := borelY
+      letI : MetricSpace Y := TopologicalSpace.metrizableSpaceMetric Y
+      exact countablyGeneratedSeparating_of_model M f g hleft hf hg
+    · exact fun h ↦ (borelModels_of_countablyGeneratedSeparating M h).1
+  · constructor
+    · rintro ⟨C, mC, hC, f, g, hleft, _, hf, hg⟩
+      have hpi : MeasurableSpace.pi = borel (ℕ → Bool) := BorelSpace.measurable_eq
+      rw [← hpi] at hC
+      subst mC
+      exact countablyGeneratedSeparating_of_model M f g hleft hf hg
+    · exact fun h ↦ (borelModels_of_countablyGeneratedSeparating M h).2
 
 /--
 Source: Remark 4.1.2, Chapter 4, Section 1.
@@ -382,8 +393,7 @@ theorem countablyGeneratedSeparatingSubsigmaAlgebraUnique
     exact ⟨a, rfl⟩
   have hMAsep : SeparatesPoints MA.sets := by
     simpa [hMAsets] using hsep
-  obtain ⟨-, hCantor⟩ :=
-    (borelSpaceCharacterizations MA).2 ⟨hMAgen, hMAsep⟩
+  have hCantor := (borelSpaceCharacterizations MA).2.mpr ⟨hMAgen, hMAsep⟩
   rcases hCantor with ⟨C, mC, rfl, f, g, hleft, hright, hf, hg⟩
   let K : MeasurableSpaceData.{0} :=
     { X := ℕ → Bool, measurableSpace := borel (ℕ → Bool) }

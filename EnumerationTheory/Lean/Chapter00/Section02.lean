@@ -130,23 +130,19 @@ Source: Proposition 0.2.18, Chapter 0, Section 2.
 Equivalent characterizations of continuity between topological spaces.
 -/
 theorem continuousEquivalentCharacterizations {X : Type u} {Y : Type v}
-    [TopologicalSpace X] [TopologicalSpace Y] (f : X -> Y) :
-    Continuous f ↔
-      (∀ V : Set Y, IsOpen V -> IsOpen (f ⁻¹' V)) ∧
-      (∀ C : Set Y, IsClosed C -> IsClosed (f ⁻¹' C)) ∧
-      (∀ B : Set X, f '' closure B ⊆ closure (f '' B)) ∧
-      (∀ C : Set Y, closure (f ⁻¹' C) ⊆ f ⁻¹' closure C) := by
-  constructor
-  · intro hf
-    refine ⟨fun V hV => hV.preimage hf, fun C hC => hC.preimage hf, ?_, ?_⟩
-    · intro B y hy
-      obtain ⟨x, hx, rfl⟩ := hy
-      exact closure_subset_preimage_closure_image hf hx
-    · intro C
-      exact hf.closure_preimage_subset C
-  · rintro ⟨hopen, _hclosed, _himage, _hpreimage⟩
-    rw [continuous_def]
-    exact hopen
+    [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y) :
+    (Continuous f ↔ ∀ V : Set Y, IsOpen V → IsOpen (f ⁻¹' V)) ∧
+    (Continuous f ↔ ∀ C : Set Y, IsClosed C → IsClosed (f ⁻¹' C)) ∧
+    (Continuous f ↔ ∀ B : Set X, f '' closure B ⊆ closure (f '' B)) ∧
+    (Continuous f ↔ ∀ C : Set Y, closure (f ⁻¹' C) ⊆ f ⁻¹' closure C) := by
+  refine ⟨continuous_def, continuous_iff_isClosed,
+    continuous_iff_image_closure_subset_closure_image, ⟨?_, ?_⟩⟩
+  · exact Continuous.closure_preimage_subset
+  · intro h
+    apply continuous_iff_isClosed.mpr
+    intro C hC
+    apply isClosed_of_closure_subset
+    simpa only [hC.closure_eq] using h C
 
 /--
 Source: Proposition 0.2.25, Chapter 0, Section 2.
@@ -250,14 +246,13 @@ Equivalent Baire-space characterizations by dense open intersections and
 residual dense sets.
 -/
 theorem baireSpaceEquivalentCharacterizations {X : Type u} [TopologicalSpace X] :
-    IsBaireSpaceProperty X ↔
-      (∀ D : Set X, IsFirstCategorySubset Dᶜ -> Dense D) ∧
-      ∀ U : ℕ -> Set X, (∀ n, IsOpen (U n)) -> (∀ n, Dense (U n)) ->
-        Dense (⋂ n, U n) := by
-  constructor
-  · intro hB
+    (IsBaireSpaceProperty X ↔ ∀ D : Set X, IsFirstCategorySubset Dᶜ → Dense D) ∧
+    (IsBaireSpaceProperty X ↔
+      ∀ U : ℕ → Set X, (∀ n, IsOpen (U n)) → (∀ n, Dense (U n)) → Dense (⋂ n, U n)) := by
+  have hresidual :
+      IsBaireSpaceProperty X ↔ ∀ D : Set X, IsFirstCategorySubset Dᶜ → Dense D := by
     constructor
-    · intro D hDc
+    · intro hB D hDc
       rw [dense_iff_inter_open]
       intro U hU hUne
       by_contra hUD
@@ -265,28 +260,37 @@ theorem baireSpaceEquivalentCharacterizations {X : Type u} [TopologicalSpace X] 
         intro x hxU hxD
         exact hUD ⟨x, hxU, hxD⟩
       exact hB U hU hUne (isFirstCategorySubset_mono hsub hDc)
-    · intro U hUopen hUdense
-      rw [dense_iff_inter_open]
-      intro V hVopen hVne
-      by_contra hVinter
-      have hsub : V ⊆ (⋂ n, U n)ᶜ := by
-        intro x hxV hxall
-        exact hVinter ⟨x, hxV, hxall⟩
-      have hnowhere : ∀ n, IsNowhereDenseSubset ((U n)ᶜ) := by
-        intro n
-        rw [IsNowhereDenseSubset, (hUopen n).isClosed_compl.closure_eq,
-          interior_compl, dense_iff_closure_eq.mp (hUdense n)]
-        simp
-      have hfirst : IsFirstCategorySubset ((⋂ n, U n)ᶜ) := by
-        refine ⟨fun n => (U n)ᶜ, hnowhere, ?_⟩
-        simp
-      exact hB V hVopen hVne (isFirstCategorySubset_mono hsub hfirst)
-  · rintro ⟨hdense, _hinter⟩ U hU hUne hUfirst
-    have hfirstcompl : IsFirstCategorySubset Uᶜᶜ := by
-      simpa using hUfirst
-    obtain ⟨x, hxU, hxcompl⟩ :=
-      (hdense Uᶜ hfirstcompl).inter_open_nonempty U hU hUne
-    exact hxcompl hxU
+    · intro hdense U hU hUne hUfirst
+      have hfirstcompl : IsFirstCategorySubset Uᶜᶜ := by simpa using hUfirst
+      obtain ⟨x, hxU, hxcompl⟩ :=
+        (hdense Uᶜ hfirstcompl).inter_open_nonempty U hU hUne
+      exact hxcompl hxU
+  refine ⟨hresidual, ⟨?_, ?_⟩⟩
+  · intro hB U hUopen hUdense
+    apply hresidual.mp hB
+    have hnowhere : ∀ n, IsNowhereDenseSubset ((U n)ᶜ) := by
+      intro n
+      rw [IsNowhereDenseSubset, (hUopen n).isClosed_compl.closure_eq,
+        interior_compl, dense_iff_closure_eq.mp (hUdense n)]
+      simp
+    refine ⟨fun n => (U n)ᶜ, hnowhere, ?_⟩
+    simp
+  · intro h
+    apply hresidual.mpr
+    intro S hS
+    obtain ⟨A, hA, heq⟩ := hS
+    have hdense (n : ℕ) : Dense (closure (A n))ᶜ := by
+      rw [dense_iff_closure_eq, closure_compl]
+      have hInterior : interior (closure (A n)) = ∅ := hA n
+      simp [hInterior]
+    apply (h (fun n => (closure (A n))ᶜ) (fun _ => isOpen_compl_iff.mpr isClosed_closure)
+      hdense).mono
+    intro x hx
+    by_contra hmem
+    change x ∈ Sᶜ at hmem
+    rw [heq] at hmem
+    obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hmem
+    exact (Set.mem_iInter.mp hx n) (subset_closure hn)
 
 private theorem isMeagre_of_isFirstCategorySubset {X : Type u} [TopologicalSpace X]
     {A : Set X} (hA : IsFirstCategorySubset A) : IsMeagre A := by
@@ -1009,7 +1013,7 @@ A topology is a family containing the whole space and the empty set, closed
 under arbitrary unions and finite intersections.
 -/
 def topologyDefinition (X : Type u) (T : Set (Set X)) : Prop :=
-  (Set.univ : Set X) ∈ T ∧ ∅ ∈ T ∧
+  Nonempty X ∧ (Set.univ : Set X) ∈ T ∧ ∅ ∈ T ∧
     (∀ U : Set (Set X), U ⊆ T -> ⋃₀ U ∈ T) ∧
     (∀ U ∈ T, ∀ V ∈ T, U ∩ V ∈ T)
 
@@ -1050,6 +1054,17 @@ def neighborhoodDefinition {X : Type u} [TopologicalSpace X]
     (x : X) (U : Set X) : Prop :=
   ∃ V : Set X, IsOpen V ∧ x ∈ V ∧ V ⊆ U
 
+/-- Source: Definition 0.2.6, p. 10. The system of neighborhoods of a point. -/
+def neighborhoodSystemDefinition {X : Type u} [TopologicalSpace X] (x : X) :
+    Set (Set X) :=
+  {U | neighborhoodDefinition x U}
+
+/-- Source: Definition 0.2.6, p. 10. A cofinal family in the neighborhood system. -/
+def neighborhoodBasisDefinition {X : Type u} [TopologicalSpace X]
+    (x : X) (B : Set (Set X)) : Prop :=
+  B ⊆ neighborhoodSystemDefinition x ∧
+    ∀ U ∈ neighborhoodSystemDefinition x, ∃ V ∈ B, V ⊆ U
+
 /--
 Source: Definition 0.2.7, Chapter 0, Section 2.
 Derived set, interior, closure, closed sets, and frontier of a subset.
@@ -1081,6 +1096,10 @@ Hausdorff topological spaces.
 def hausdorffSpaceDefinition (X : Type u) [TopologicalSpace X] : Prop :=
   T2Space X
 
+/-- Source: Definition 0.2.10, p. 10. A countable intersection of open sets. -/
+def gDeltaSubsetDefinition {X : Type u} [TopologicalSpace X] (G : Set X) : Prop :=
+  IsGδ G
+
 /--
 Source: Definition 0.2.11, Chapter 0, Section 2.
 Nowhere dense, first category, second category, residual, and Baire spaces.
@@ -1098,12 +1117,9 @@ Source: Definition 0.2.14, Chapter 0, Section 2.
 Compactness and the finite intersection property.
 -/
 def compactnessAndFiniteIntersectionPropertyDefinition
-    (X : Type u) [TopologicalSpace X] : Prop × Prop :=
+    (X : Type u) [TopologicalSpace X] (F : Set (Set X)) : Prop × Prop :=
   (IsCompact (Set.univ : Set X),
-    ∀ F : Set (Set X),
-      (∀ A ∈ F, IsClosed A) ->
-      (∀ s : Finset (Set X), (∀ A ∈ s, A ∈ F) -> (⋂ A ∈ s, A).Nonempty) ->
-      (⋂ A ∈ F, A).Nonempty)
+    ∀ s : Finset (Set X), (∀ A ∈ s, A ∈ F) → (⋂ A ∈ s, A).Nonempty)
 
 /--
 Source: Definition 0.2.17, Chapter 0, Section 2.
@@ -1113,6 +1129,16 @@ spaces.
 def continuousMapDefinition {X : Type u} {Y : Type v}
     [TopologicalSpace X] [TopologicalSpace Y] (f : X -> Y) : Prop :=
   Continuous f
+
+/-- Source: Definition 0.2.17, p. 12. Continuity of a map at a specified point. -/
+def continuousAtPointDefinition {X : Type u} {Y : Type v}
+    [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y) (x : X) : Prop :=
+  ContinuousAt f x
+
+/-- Source: Definition 0.2.17, p. 12. A bijection continuous in both directions. -/
+def homeomorphismDefinition {X : Type u} {Y : Type v}
+    [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y) : Prop :=
+  IsHomeomorphism f
 
 /--
 Source: Definition 0.2.19, Chapter 0, Section 2.

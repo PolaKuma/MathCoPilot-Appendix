@@ -173,7 +173,8 @@ Source: Theorem 6.4.12, Chapter 6, Section 4.
 For irrational `α`, the sequence `{n α mod 1}` is equidistributed in `[0,1]`.
 -/
 theorem weylEquidistributionForIrrationalRotation (α : ℝ) :
-    Irrational α -> WeylCriterionSequence fun n : ℕ => (n : ℝ) * α := by
+    Irrational α → IsEquidistributedInUnitInterval
+      (fun n : ℕ ↦ unitIntervalFractionalPart ((n : ℝ) * α)) := by
   sorry
 
 /--
@@ -229,7 +230,8 @@ one irrational nonconstant coefficient, then `P(n) mod 1` is equidistributed.
 theorem weylPolynomialEquidistributionTheorem
     (P : Polynomial ℝ) :
     (∃ k : ℕ, 0 < k ∧ Irrational (P.coeff k)) ->
-      WeylCriterionSequence (fun n : ℕ => P.eval (n : ℝ)) := by
+      IsEquidistributedInUnitInterval
+        (fun n : ℕ ↦ unitIntervalFractionalPart (P.eval (n : ℝ))) := by
   sorry
 
 end Section04
