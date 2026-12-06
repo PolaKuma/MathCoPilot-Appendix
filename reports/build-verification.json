@@ -7,10 +7,10 @@
     "doc_gen4_revision": "a41d5ebebfa77afe737fec8de8ad03fc8b08fdff"
   },
   "source_integrity": {
-    "physical_lines": 163700,
-    "nonblank_lines": 152977,
+    "physical_lines": 163846,
+    "nonblank_lines": 153117,
     "lean_files": 519,
-    "aggregate_sha256": "df92268c800908b66878e709be4d76f831b956fa188d0916f85c822cc95367eb"
+    "aggregate_sha256": "40df41e12f1e8abe583914ce0c8d7996208ba42b97a3d60acf92de536c9c066e"
   },
   "targets": {
     "Textbook and DG build": {
@@ -43,6 +43,11 @@
           "Quot.sound"
         ],
         "Exp1.upwindSpatialForm_sum_eq_jump_sq": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Exp1.discrete_error_gronwall": [
           "propext",
           "Classical.choice",
           "Quot.sound"
@@ -106,7 +111,7 @@
     "DG:docs": {
       "result": "passed",
       "jobs": 5760,
-      "note": "All four curated DG navigation links and the DG-1 jump identity resolve to their declarations."
+      "note": "All four curated DG navigation links and the DG-1 jump identity resolve to their declarations. The time-integral Gronwall theorem also resolves in the generated DG-1 energy module."
     },
     "FinalStatementAudit": {
       "result": "passed",

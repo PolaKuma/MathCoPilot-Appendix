@@ -2,18 +2,18 @@
   "schema_version": 1,
   "generated_on": "2026-12-06",
   "algorithm": "SHA-256 over each file; aggregate over sorted '<hash>  <path>\\n' records",
-  "aggregate_sha256": "df92268c800908b66878e709be4d76f831b956fa188d0916f85c822cc95367eb",
+  "aggregate_sha256": "40df41e12f1e8abe583914ce0c8d7996208ba42b97a3d60acf92de536c9c066e",
   "totals": {
     "files": 519,
-    "physical_lines": 163700,
-    "nonblank_lines": 152977,
-    "bytes": 6867682
+    "physical_lines": 163846,
+    "nonblank_lines": 153117,
+    "bytes": 6876827
   },
   "scopes": {
     "DG": {
       "files": 25,
-      "physical_lines": 8345,
-      "nonblank_lines": 7891
+      "physical_lines": 8491,
+      "nonblank_lines": 8031
     },
     "EnumerationTheory": {
       "files": 494,
@@ -24,10 +24,10 @@
   "files": [
     {
       "path": "DG/AuditExp1Exp2.lean",
-      "sha256": "34e89b9032402bd55d6fd3405ac2ee9d2d05e206bb99a8e873c843a855c43b12",
-      "bytes": 685,
-      "physical_lines": 18,
-      "nonblank_lines": 16
+      "sha256": "b5f9b57f1e1eeaa57bda568315eac51fd43c05abb9a9b0decd1115f72ecd015d",
+      "bytes": 728,
+      "physical_lines": 19,
+      "nonblank_lines": 17
     },
     {
       "path": "DG/DGFoundation/IntervalSobolev.lean",
@@ -66,10 +66,10 @@
     },
     {
       "path": "DG/Exp1Energy.lean",
-      "sha256": "e57600d8de234f7ed05521679539cf5b0a4d02be67ad40513a6ee40363d5ffd8",
-      "bytes": 39631,
-      "physical_lines": 853,
-      "nonblank_lines": 832
+      "sha256": "da38f82c674b235c7b13cbfe14909c94ceef5f23c5fd3336074abd89d8504255",
+      "bytes": 48733,
+      "physical_lines": 998,
+      "nonblank_lines": 971
     },
     {
       "path": "DG/Exp1GlobalL2.lean",

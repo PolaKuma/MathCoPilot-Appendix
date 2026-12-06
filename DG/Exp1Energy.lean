@@ -604,24 +604,159 @@ lemma broken_integral_mul_abs_le {N : ℕ} (mesh : PeriodicMesh N)
   rw [← hFnorm, ← hGnorm]
   exact hsum.trans hdot
 
-/-- The energy identity (9)--(13), periodic jump dissipation, Young's inequality, and
-Gronwall's inequality bound the discrete error `Π_h u-u_h` with order `K+1`. -/
-theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
-    (ha : 0 < a) (hT : 0 < T) (hρ : 1 ≤ ρ)
-    (solution : SmoothPeriodicAdvectionSolution K a T) :
-    ∃ Cξ : ℝ, 0 ≤ Cξ ∧
-      ∀ {N : ℕ} (mesh : PeriodicMesh N), IsQuasiUniform ρ mesh →
-      ∀ (uh : DGTrajectory N), IsSemiDiscreteUpwindDG K a T mesh uh →
-        HasGaussRadauInitialData K mesh solution.u uh →
-      ∀ projection : ProjectionTrajectory K mesh T solution,
-        brokenL2Norm mesh
-          (fun j x ↦ projection.value T j x - uh T j x) ≤
-            Cξ * mesh.meshSize ^ (K + 1) := by
-  obtain ⟨Cηt, hCηt, hηt⟩ :=
-    gaussRadau_timeDerivative_error_bound K hρ solution
-  refine ⟨Cηt * Real.sqrt (Real.exp T - 1),
-    mul_nonneg hCηt (Real.sqrt_nonneg _), ?_⟩
-  intro N mesh hmesh uh huh hinit projection
+private theorem continuousOn_integral_Ioo_of_joint {T a b : ℝ} {f : ℝ → ℝ → ℝ}
+    (hf : ContinuousOn (Function.uncurry f) (Icc (0 : ℝ) T ×ˢ Icc a b)) :
+    ContinuousOn (fun t ↦ ∫ x in Ioo a b, f t x) (Icc (0 : ℝ) T) := by
+  let μ := volume.restrict (Ioo a b)
+  letI : IsFiniteMeasure μ := ⟨by simp [μ, Real.volume_Ioo]⟩
+  obtain ⟨C, hC⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn hf
+  have hae : ∀ᵐ x ∂μ, x ∈ Ioo a b := ae_restrict_mem measurableSet_Ioo
+  refine continuousOn_of_dominated (μ := μ) (bound := fun _ ↦ C) ?_ ?_
+    (integrable_const _) ?_
+  · intro t ht
+    have hc : ContinuousOn (f t) (Icc a b) :=
+      hf.comp (continuous_const.prodMk continuous_id).continuousOn (fun x hx ↦ ⟨ht, hx⟩)
+    exact (hc.integrableOn_Icc.mono_set Ioo_subset_Icc_self).aestronglyMeasurable
+  · intro t ht
+    exact hae.mono (fun x hx ↦ hC (t, x) ⟨ht, Ioo_subset_Icc_self hx⟩)
+  · filter_upwards [hae] with x hx
+    exact hf.comp (continuous_id.prodMk continuous_const).continuousOn
+      (fun t ht ↦ ⟨ht, Ioo_subset_Icc_self hx⟩)
+
+private theorem explicitProjectionTimeDerivative_continuousOn
+    {K N : ℕ} {a T : ℝ} (mesh : PeriodicMesh N)
+    (solution : SmoothPeriodicAdvectionSolution K a T) (j : Fin N) :
+    ContinuousOn
+      (fun p : ℝ × ℝ ↦ explicitLocalProjectionTimeDerivativeEval K mesh solution j p.1 p.2)
+      (Icc (0 : ℝ) T ×ˢ univ) := by
+  let I := Icc (0 : ℝ) T
+  have hdata : ContinuousOn (pullbackRadauTimeDerivativeData K mesh solution j) I := by
+    rw [continuousOn_pi]
+    intro i
+    have hmoment : ContinuousOn (fun t ↦ ∫ xHat,
+        solution.ut (cellLeft mesh j + cellLength mesh j * xHat) t *
+          (Exp2.momentBasis K i).1.eval xHat ∂(volume.restrict Exp2.referenceCell)) I := by
+      have hcoord : Continuous (fun p : ℝ × ℝ ↦
+          (cellLeft mesh j + cellLength mesh j * p.2, p.1)) := by fun_prop
+      simpa [Exp2.referenceCell, Exp2.cell] using
+        (continuousOn_integral_Ioo_of_joint (a := 0) (b := 1)
+          (f := fun t xHat ↦ solution.ut (cellLeft mesh j + cellLength mesh j * xHat) t *
+            (Exp2.momentBasis K i).1.eval xHat)
+          ((solution.ut_joint_continuous.comp hcoord).mul
+            ((Exp2.polynomial_eval_continuous _).comp continuous_snd)).continuousOn)
+    have hend : Continuous (solution.ut (cellRight mesh j)) :=
+      solution.ut_joint_continuous.comp (continuous_const.prodMk continuous_id)
+    exact (hend.continuousOn.mul continuousOn_const).sub hmoment
+  have hcoeff : ContinuousOn (pullbackRadauTimeDerivativeCoefficientCoordinates K mesh solution j) I :=
+    (Exp2.radauCoordinateInverse K).toContinuousLinearMap.continuous.comp_continuousOn hdata
+  have hfst : MapsTo Prod.fst (I ×ˢ (univ : Set ℝ)) I := fun _ hp ↦ hp.1
+  have hend : Continuous (fun p : ℝ × ℝ ↦ solution.ut (cellRight mesh j) p.1) :=
+    solution.ut_joint_continuous.comp (continuous_const.prodMk continuous_fst)
+  refine hend.continuousOn.add ((continuous_snd.sub continuous_const).continuousOn.mul ?_)
+  exact continuousOn_finset_sum _ (fun i _ ↦
+    (((continuous_apply i).comp_continuousOn hcoeff).comp continuous_fst.continuousOn hfst).mul
+      (((Exp2.polynomial_eval_continuous _).comp continuous_snd).continuousOn))
+
+/-- Integrating-factor form of Gronwall for a time-dependent forcing. -/
+private theorem gronwall_integral_of_zero {Q D F : ℝ → ℝ} {T : ℝ}
+    (hT : 0 ≤ T) (hQzero : Q 0 = 0)
+    (hderiv : ∀ t ∈ Icc 0 T, HasDerivWithinAt Q (D t) (Icc 0 T) t)
+    (hbound : ∀ t ∈ Icc 0 T, D t ≤ Q t + F t)
+    (hF : ContinuousOn F (Icc 0 T)) :
+    Q T ≤ Real.exp T * (∫ t in 0..T, Real.exp (-t) * F t) := by
+  have hExp : Continuous (fun t : ℝ ↦ Real.exp (-t)) := Real.continuous_exp.comp continuous_neg
+  have hQ : ContinuousOn Q (Icc 0 T) := fun t ht ↦ (hderiv t ht).continuousWithinAt
+  have hweighted (t : ℝ) (ht : t ∈ Ioo 0 T) :
+      HasDerivWithinAt (fun s ↦ Real.exp (-s) * Q s)
+        (Real.exp (-t) * (D t - Q t)) (Ioi t) t := by
+    have he := ((hasDerivAt_id t).neg.exp).hasDerivWithinAt (s := Ioi t)
+    have hq := (hasDerivWithinAt_Ici_of_Icc ⟨ht.1.le, ht.2⟩
+      (hderiv t (Ioo_subset_Icc_self ht))).mono Ioi_subset_Ici_self
+    convert he.mul hq using 1
+    simp only [Pi.neg_apply, id_eq]
+    ring
+  have hi := intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le hT
+    (hExp.continuousOn.mul hQ) hweighted
+    (hExp.continuousOn.mul hF).integrableOn_Icc (fun t ht ↦
+      mul_le_mul_of_nonneg_left (by linarith [hbound t (Ioo_subset_Icc_self ht)])
+        (Real.exp_pos _).le)
+  simp only [Pi.mul_apply, hQzero, mul_zero, sub_zero] at hi
+  calc
+    Q T = Real.exp T * (Real.exp (-T) * Q T) := by
+      rw [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
+    _ ≤ Real.exp T * (∫ t in 0..T, Real.exp (-t) * F t) :=
+      mul_le_mul_of_nonneg_left hi (Real.exp_pos _).le
+
+/-- The squared broken norm of the time derivative of the projection error. -/
+def projectionTimeErrorEnergy {K N : ℕ} {a T : ℝ} (mesh : PeriodicMesh N)
+    (solution : SmoothPeriodicAdvectionSolution K a T)
+    (projection : ProjectionTrajectory K mesh T solution) (t : ℝ) : ℝ :=
+  (brokenL2Norm mesh (fun j x ↦ solution.ut x t - projection.timeDerivativeValue t j x)) ^ 2
+
+private theorem projectionTimeErrorEnergy_continuousOn
+    {K N : ℕ} {a T : ℝ} (mesh : PeriodicMesh N)
+    (solution : SmoothPeriodicAdvectionSolution K a T)
+    (projection : ProjectionTrajectory K mesh T solution) :
+    ContinuousOn (projectionTimeErrorEnergy mesh solution projection) (Icc 0 T) := by
+  let e : Fin N → ℝ → ℝ → ℝ := fun j t x ↦ solution.ut x t -
+    explicitLocalProjectionTimeDerivativeEval K mesh solution j t
+      ((x - cellLeft mesh j) / cellLength mesh j)
+  let I := Icc (0 : ℝ) T
+  let G : ℝ → ℝ := fun t ↦ ∑ j : Fin N,
+    ∫ x in Ioo (cellLeft mesh j) (cellRight mesh j), e j t x ^ 2
+  have hG : ContinuousOn G I := by
+    apply continuousOn_finset_sum
+    intro j _
+    apply continuousOn_integral_Ioo_of_joint
+    have hsol : Continuous (fun p : ℝ × ℝ ↦ solution.ut p.2 p.1) :=
+      solution.ut_joint_continuous.comp (continuous_snd.prodMk continuous_fst)
+    let coord := fun p : ℝ × ℝ ↦ (p.1, (p.2 - cellLeft mesh j) / cellLength mesh j)
+    have hcoord : Continuous coord := by dsimp [coord]; fun_prop
+    have hmap : MapsTo coord
+        (I ×ˢ Icc (cellLeft mesh j) (cellRight mesh j)) (I ×ˢ univ) :=
+      fun _ hp ↦ ⟨hp.1, mem_univ _⟩
+    have hproj := (explicitProjectionTimeDerivative_continuousOn mesh solution j).comp
+      hcoord.continuousOn hmap
+    exact (hsol.continuousOn.sub hproj).pow 2
+  refine hG.congr (fun t ht ↦ ?_)
+  unfold projectionTimeErrorEnergy brokenL2Norm
+  rw [Real.sq_sqrt (Finset.sum_nonneg (fun _ _ ↦ sq_nonneg _))]
+  apply Finset.sum_congr rfl
+  intro j _
+  have hmem : MemLp (fun x ↦ solution.ut x t - projection.timeDerivativeValue t j x)
+      2 (volume.restrict (meshCell mesh j : Set ℝ)) :=
+    (solutionTimeDerivativeValue_memLp K mesh solution t ht j).sub
+      (projectionTimeDerivativeValue_memLp K mesh solution projection t ht j)
+  change (Exp2.l2NormOn (meshCell mesh j)
+    (fun x ↦ solution.ut x t - projection.timeDerivativeValue t j x)) ^ 2 = _
+  rw [Exp2.l2NormOn_eq_sqrt_integral_sq hmem,
+    Real.sq_sqrt (integral_nonneg (fun _ ↦ sq_nonneg _))]
+  have hcell : (meshCell mesh j : Set ℝ) = Ioo (cellLeft mesh j) (cellRight mesh j) := by
+    simp [meshCell, Exp2.cell, cellLength]
+  rw [hcell]
+  apply integral_congr_ae
+  filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with x hx
+  let y := (x - cellLeft mesh j) / cellLength mesh j
+  have hcoord : cellLeft mesh j + cellLength mesh j * y = x := by
+    dsimp [y]
+    rw [mul_div_cancel₀ _ (cellLength_pos mesh j).ne']
+    ring
+  have hex := localProjectionTimeDerivativeValue_eq_explicit K mesh solution j t ht y
+  rw [hcoord] at hex
+  rw [localProjectionTimeDerivative_unique K mesh solution t ht
+    (projection.timeDerivativeValue t) (projection.timeDerivative_spec t ht) j x
+    (Ioo_subset_Icc_self hx), hex]
+  simp [e, y, Real.norm_eq_abs, sq_abs]
+
+/-- Equations (12)–(13) and the time-integral Gronwall bound in Exp.1. -/
+theorem discrete_error_gronwall (K : ℕ) {a T : ℝ} {N : ℕ}
+    (ha : 0 < a) (hT : 0 < T)
+    (mesh : PeriodicMesh N) (solution : SmoothPeriodicAdvectionSolution K a T)
+    (uh : DGTrajectory N) (huh : IsSemiDiscreteUpwindDG K a T mesh uh)
+    (hinit : HasGaussRadauInitialData K mesh solution.u uh)
+    (projection : ProjectionTrajectory K mesh T solution) :
+    (brokenL2Norm mesh (fun j x ↦ projection.value T j x - uh T j x)) ^ 2 ≤
+      Real.exp T * (∫ t in 0..T, projectionTimeErrorEnergy mesh solution projection t) := by
   obtain ⟨uht, huhRegularity, hscheme⟩ := huh
   let ξ : DGTrajectory N := fun t j x ↦ projection.value t j x - uh t j x
   let ξt : DGTrajectory N := fun t j x ↦
@@ -632,11 +767,9 @@ theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
   let D : ℝ → ℝ := fun t ↦ 2 * ∑ j : Fin N, ∫ x,
     ξt t j x * ξ t j x
       ∂(volume.restrict (meshCell mesh j : Set ℝ))
-  let B : ℝ := Cηt * mesh.meshSize ^ (K + 1)
+  let F := projectionTimeErrorEnergy mesh solution projection
   let projectionRegularity := projection.regularity K mesh solution
   let ξRegularity := projectionRegularity.sub huhRegularity
-  have hB : 0 ≤ B := mul_nonneg hCηt
-    (pow_nonneg mesh.meshSize_pos.le _)
   have hQderiv : ∀ t ∈ Set.Icc (0 : ℝ) T,
       HasDerivWithinAt Q (D t) (Set.Icc (0 : ℝ) T) t := by
     intro t ht
@@ -647,7 +780,7 @@ theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
             (huhRegularity.value_isDGField s hs) j)) t ht
     simpa only [Q, D, ξ, ξt, ξRegularity, projectionRegularity] using hraw
   have hDbound : ∀ t ∈ Set.Icc (0 : ℝ) T,
-      D t ≤ Q t + B ^ 2 := by
+      D t ≤ Q t + F t := by
     intro t ht
     have huhDG := huhRegularity.value_isDGField t ht
     have huhtDG := huhRegularity.timeDerivativeValue_isDGField t ht
@@ -768,10 +901,6 @@ theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
       nlinarith [neg_le_abs (∑ j : Fin N, ∫ x, ηt t j x * ξ t j x
         ∂(volume.restrict (meshCell mesh j : Set ℝ)))]
     have hcs := broken_integral_mul_abs_le mesh (ηt t) (ξ t) hηtmem hξmem
-    have hηbound : brokenL2Norm mesh (ηt t) ≤ B := by
-      simpa only [ηt, B] using hηt mesh hmesh projection t ht
-    have hηnonneg : 0 ≤ brokenL2Norm mesh (ηt t) := Real.sqrt_nonneg _
-    have hξnonneg : 0 ≤ brokenL2Norm mesh (ξ t) := Real.sqrt_nonneg _
     have hyoung : 2 * (brokenL2Norm mesh (ηt t) * brokenL2Norm mesh (ξ t)) ≤
         (brokenL2Norm mesh (ηt t)) ^ 2 + (brokenL2Norm mesh (ξ t)) ^ 2 := by
       nlinarith [sq_nonneg (brokenL2Norm mesh (ηt t) - brokenL2Norm mesh (ξ t))]
@@ -784,21 +913,9 @@ theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
         mul_le_mul_of_nonneg_left hcs (by norm_num)
       _ ≤ (brokenL2Norm mesh (ηt t)) ^ 2 +
           (brokenL2Norm mesh (ξ t)) ^ 2 := hyoung
-      _ ≤ B ^ 2 + (brokenL2Norm mesh (ξ t)) ^ 2 := by
-        nlinarith
-      _ = Q t + B ^ 2 := by
-        dsimp only [Q]
+      _ = Q t + F t := by
+        dsimp only [Q, F, projectionTimeErrorEnergy, ηt]
         ring
-  have hQcontinuous : ContinuousOn Q (Set.Icc (0 : ℝ) T) := by
-    intro t ht
-    exact (hQderiv t ht).continuousWithinAt
-  have hright : ∀ t ∈ Set.Ico (0 : ℝ) T, ∀ r : ℝ, D t < r →
-      ∃ᶠ z in nhdsWithin t (Set.Ioi t),
-        (z - t)⁻¹ * (Q z - Q t) < r := by
-    intro t ht r hr
-    have ht' : t ∈ Set.Icc (0 : ℝ) T := ⟨ht.1, ht.2.le⟩
-    simpa only [slope] using
-      (hasDerivWithinAt_Ici_of_Icc ht (hQderiv t ht')).liminf_right_slope_le hr
   have hzero : Q 0 = 0 := by
     have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) T := ⟨le_rfl, hT.le⟩
     have hprojUnique := localProjection_unique K mesh solution 0 h0
@@ -824,30 +941,58 @@ theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
       simp [hcellZero]
     rw [hsumZero]
     norm_num
-  have hgronwall := le_gronwallBound_of_liminf_deriv_right_le
-    (f := Q) (f' := D) (δ := 0) (K := 1) (ε := B ^ 2)
-    (a := 0) (b := T) hQcontinuous hright (by linarith) (by
-      intro t ht
-      have ht' : t ∈ Set.Icc (0 : ℝ) T := ⟨ht.1, ht.2.le⟩
-      have := hDbound t ht'
-      linarith) T ⟨hT.le, le_rfl⟩
-  have hQT : Q T ≤ B ^ 2 * (Real.exp T - 1) := by
-    simpa [gronwallBound] using hgronwall
-  have hsqrt := Real.sqrt_le_sqrt hQT
+  have hF := projectionTimeErrorEnergy_continuousOn mesh solution projection
+  have hweighted := gronwall_integral_of_zero hT.le hzero hQderiv hDbound hF
+  have hExp : Continuous (fun t : ℝ ↦ Real.exp (-t)) := Real.continuous_exp.comp continuous_neg
+  have hmono : (∫ t in 0..T, Real.exp (-t) * F t) ≤ ∫ t in 0..T, F t :=
+    intervalIntegral.integral_mono_on hT.le
+      ((hExp.continuousOn.mul hF).intervalIntegrable_of_Icc hT.le)
+      (hF.intervalIntegrable_of_Icc hT.le) (fun t ht ↦
+        mul_le_of_le_one_left (sq_nonneg _)
+          (Real.exp_le_one_iff.mpr (neg_nonpos.mpr ht.1)))
+  exact hweighted.trans (mul_le_mul_of_nonneg_left hmono (Real.exp_pos _).le)
+
+/-- Applying equation (7) after the time-integral Gronwall estimate gives the
+mesh-independent, fixed-time bound for the discrete error. -/
+theorem discrete_error_bound (K : ℕ) {a T ρ : ℝ}
+    (ha : 0 < a) (hT : 0 < T) (hρ : 1 ≤ ρ)
+    (solution : SmoothPeriodicAdvectionSolution K a T) :
+    ∃ Cξ : ℝ, 0 ≤ Cξ ∧
+      ∀ {N : ℕ} (mesh : PeriodicMesh N), IsQuasiUniform ρ mesh →
+      ∀ (uh : DGTrajectory N), IsSemiDiscreteUpwindDG K a T mesh uh →
+        HasGaussRadauInitialData K mesh solution.u uh →
+      ∀ projection : ProjectionTrajectory K mesh T solution,
+        brokenL2Norm mesh
+          (fun j x ↦ projection.value T j x - uh T j x) ≤
+            Cξ * mesh.meshSize ^ (K + 1) := by
+  obtain ⟨Cηt, hCηt, hηt⟩ := gaussRadau_timeDerivative_error_bound K hρ solution
+  refine ⟨Cηt * Real.sqrt (Real.exp T * T), mul_nonneg hCηt (Real.sqrt_nonneg _), ?_⟩
+  intro N mesh hmesh uh huh hinit projection
+  let F := projectionTimeErrorEnergy mesh solution projection
+  let B := Cηt * mesh.meshSize ^ (K + 1)
+  let error := brokenL2Norm mesh (fun j x ↦ projection.value T j x - uh T j x)
+  have hB : 0 ≤ B := mul_nonneg hCηt (pow_nonneg mesh.meshSize_pos.le _)
+  have hF := projectionTimeErrorEnergy_continuousOn mesh solution projection
+  have hint : (∫ t in 0..T, F t) ≤ T * B ^ 2 := by
+    have h := intervalIntegral.integral_mono_on (μ := volume) (g := fun _ ↦ B ^ 2) hT.le
+      (hF.intervalIntegrable_of_Icc hT.le) intervalIntegrable_const (fun t ht ↦ by
+        change (brokenL2Norm mesh
+          (fun j x ↦ solution.ut x t - projection.timeDerivativeValue t j x)) ^ 2 ≤ B ^ 2
+        exact pow_le_pow_left₀ (Real.sqrt_nonneg _) (hηt mesh hmesh projection t ht) _)
+    simpa [intervalIntegral.integral_const, smul_eq_mul] using h
+  have hsq : error ^ 2 ≤ B ^ 2 * (Real.exp T * T) := by
+    calc
+      _ ≤ Real.exp T * (∫ t in 0..T, F t) :=
+        discrete_error_gronwall K ha hT mesh solution uh huh hinit projection
+      _ ≤ Real.exp T * (T * B ^ 2) := mul_le_mul_of_nonneg_left hint (Real.exp_pos _).le
+      _ = _ := by ring
+  have herr : 0 ≤ error := Real.sqrt_nonneg _
   calc
-    brokenL2Norm mesh
-        (fun j x ↦ projection.value T j x - uh T j x) =
-        Real.sqrt (Q T) := by
-      have hnormNonneg : 0 ≤ brokenL2Norm mesh
-          (fun j x ↦ projection.value T j x - uh T j x) := Real.sqrt_nonneg _
-      dsimp only [Q, ξ]
-      rw [Real.sqrt_sq_eq_abs, abs_of_nonneg hnormNonneg]
-    _ ≤ Real.sqrt (B ^ 2 * (Real.exp T - 1)) := hsqrt
-    _ = B * Real.sqrt (Real.exp T - 1) := by
-      rw [Real.sqrt_mul (sq_nonneg B), Real.sqrt_sq_eq_abs,
-        abs_of_nonneg hB]
-    _ = (Cηt * Real.sqrt (Real.exp T - 1)) * mesh.meshSize ^ (K + 1) := by
-      dsimp only [B]
+    error = Real.sqrt (error ^ 2) := by rw [Real.sqrt_sq_eq_abs, abs_of_nonneg herr]
+    _ ≤ Real.sqrt (B ^ 2 * (Real.exp T * T)) := Real.sqrt_le_sqrt hsq
+    _ = (Cηt * Real.sqrt (Real.exp T * T)) * mesh.meshSize ^ (K + 1) := by
+      rw [Real.sqrt_mul (sq_nonneg B), Real.sqrt_sq_eq_abs, abs_of_nonneg hB]
+      dsimp [B]
       ring
 
 end Exp1

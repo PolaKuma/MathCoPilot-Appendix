@@ -44,7 +44,7 @@ The counts are direct `sorry` positions in the matching chapter source directory
 | 09 | 56 | |
 | **Total** | **324** | |
 
-DG-1 records Theorem 1 with the quantifier order printed in the PDF. The verified main estimate uses a fixed time horizon. Equation (6) is proved with both norms, and the spatial jump identity in equation (10) is checked separately.
+DG-1 records Theorem 1 with the quantifier order printed in the PDF. The verified main estimate uses a fixed time horizon. Equation (6) is proved with both norms, and the spatial jump identity in equation (10) is checked separately. The Gronwall estimate integrates the time-dependent forcing from equation (13) before applying the projection estimate (7).
 
 The two explicit literature inputs live under [`share/Lean`](../share/Lean). The Chapter 2 character-density and torus spectral bridges in `NLFirst_Pfd28c3cf0fb145e58f2b0f19d4e83368_Chapter02.lean` are proved theorems. `#print axioms` for the DG declarations reports `propext`, `Classical.choice`, and `Quot.sound`.
 

@@ -6,6 +6,7 @@ import Exp2SourceStatements
 
 #print axioms Exp1.projectionEstimate6
 #print axioms Exp1.upwindSpatialForm_sum_eq_jump_sq
+#print axioms Exp1.discrete_error_gronwall
 #print axioms Exp1.main_theorem
 #print axioms Exp2.main_theorem
 #print axioms Exp1.global_main_theorem
